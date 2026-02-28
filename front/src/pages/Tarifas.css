@@ -1,0 +1,56 @@
+.tarifas-page {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.tarifas-page h1 {
+  margin-bottom: 0.5rem;
+  font-size: 1.5rem;
+}
+
+.tarifas-origin {
+  color: #666;
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+
+.tarifas-table-wrap {
+  overflow-x: auto;
+  margin-bottom: 1rem;
+}
+
+.tarifas-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.tarifas-table th,
+.tarifas-table td {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid #ddd;
+  text-align: center;
+}
+
+.tarifas-table th {
+  background: #f5f5f5;
+  font-weight: 600;
+}
+
+.tarifas-table tbody tr:nth-child(even) {
+  background: #fafafa;
+}
+
+.tarifas-table td:first-child {
+  text-align: left;
+}
+
+.tarifas-note {
+  font-size: 0.9rem;
+  color: #666;
+}
+
+.tarifas-error {
+  color: #c00;
+}

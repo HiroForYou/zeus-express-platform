@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: zeus-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: zeus
+      POSTGRES_PASSWORD: zeus_secret
+      POSTGRES_DB: zeus_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - zeus_pgdata:/var/lib/postgresql/data
+
+volumes:
+  zeus_pgdata:

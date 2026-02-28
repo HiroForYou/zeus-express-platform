@@ -1,0 +1,48 @@
+.admin-login-page {
+  max-width: 360px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background: #fafafa;
+}
+
+.admin-login-page h1 {
+  margin-bottom: 1.5rem;
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.admin-login-form label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.admin-login-form input {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  margin-bottom: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+
+.admin-login-error {
+  color: #c00;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.admin-login-form button {
+  width: 100%;
+  padding: 0.7rem;
+  background: #e85a1c;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.admin-login-form button:disabled {
+  opacity: 0.7;
+}
