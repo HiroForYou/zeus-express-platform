@@ -1,0 +1,60 @@
+# Dependencias
+node_modules/
+.pnpm-store/
+
+# Build
+dist/
+build/
+out/
+.next/
+coverage/
+*.tsbuildinfo
+
+# Variables de entorno (se versiona solo .env.example)
+.env
+.env.*
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Caches
+.cache/
+.eslintcache
+.vite/
+.turbo/
+.parcel-cache/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+*.suo
+
+# Herramientas de IA
+.agents/
+.kiro/
+.claude/
+.cursor/
+
+# Archivos locales y temporales
+*.local
+*.tmp
+*.bak
+*.pid
+
+# Datos locales de bases de datos y subidas
+*.sqlite
+*.sqlite3
+uploads/

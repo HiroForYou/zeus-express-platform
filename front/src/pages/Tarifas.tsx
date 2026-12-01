@@ -19,34 +19,38 @@ export default function Tarifas() {
   useEffect(() => {
     api<PricingResponse>('/api/pricing')
       .then((res) => setData(res.data))
-      .catch(() => setError('No se pudieron cargar las tarifas.'))
+      .catch(() => setError('No se pudieron cargar las tarifas. Recarga la página para intentarlo de nuevo.'))
       .finally(() => setLoading(false));
   }, []);
 
-  if (loading) return <div className="tarifas-page"><p>Cargando tarifas…</p></div>;
-  if (error) return <div className="tarifas-page"><p className="tarifas-error">{error}</p></div>;
-  if (!data?.length) return <div className="tarifas-page"><p>No hay tarifas disponibles.</p></div>;
+  if (loading) return <main className="tarifas-page"><p role="status">Cargando tarifas…</p></main>;
+  if (error) return <main className="tarifas-page"><p className="tarifas-error" role="alert">{error}</p></main>;
+  if (!data?.length) return <main className="tarifas-page"><p>No hay tarifas disponibles por ahora.</p></main>;
 
   const sizes = data[0]?.rates.map((r) => r.size) ?? [];
 
   return (
-    <div className="tarifas-page">
+    <main className="tarifas-page">
       <h1>Tarifas de envío</h1>
       <p className="tarifas-origin">Origen: Lima</p>
-      <div className="tarifas-table-wrap">
+      {/* Focusable so keyboard users can scroll the table horizontally on small screens. */}
+      <div className="tarifas-table-wrap" tabIndex={0} role="region" aria-labelledby="tarifas-caption">
         <table className="tarifas-table">
+          <caption id="tarifas-caption" className="visually-hidden">
+            Precio por destino y tamaño de paquete, en soles
+          </caption>
           <thead>
             <tr>
-              <th>Destino</th>
+              <th scope="col">Destino</th>
               {sizes.map((s) => (
-                <th key={s}>{SIZE_LABELS[s] ?? s}</th>
+                <th key={s} scope="col">{SIZE_LABELS[s] ?? s}</th>
               ))}
             </tr>
           </thead>
           <tbody>
             {data.map((dest) => (
               <tr key={dest.destination}>
-                <td><strong>{dest.destination}</strong></td>
+                <th scope="row">{dest.destination}</th>
                 {dest.rates.map((r) => (
                   <td key={r.size}>S/ {r.price.toFixed(2)}</td>
                 ))}
@@ -56,6 +60,6 @@ export default function Tarifas() {
         </table>
       </div>
       <p className="tarifas-note">Pago contra entrega en destino. Precios en soles (S/).</p>
-    </div>
+    </main>
   );
 }

@@ -28,9 +28,14 @@
 }
 
 .admin-login-error {
-  color: #c00;
+  color: var(--error);
   margin-bottom: 0.75rem;
   font-size: 0.9rem;
+}
+
+/* Kept in the page (empty) so the alert region is announced reliably when filled. */
+.admin-login-error:empty {
+  margin: 0;
 }
 
 .admin-login-form button {

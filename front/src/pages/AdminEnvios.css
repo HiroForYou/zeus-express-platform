@@ -55,26 +55,38 @@
   cursor: pointer;
 }
 
-.admin-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(0,0,0,0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 1000;
-  padding: 1rem;
+.admin-envios-table th[scope="row"] {
+  background: transparent;
+  font-weight: 600;
 }
 
+.admin-envios-error {
+  color: var(--error);
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+/* Native <dialog>: centered and in the top layer by default. */
 .admin-modal {
-  background: #fff;
+  margin: auto;
+  border: none;
   border-radius: 12px;
   padding: 1.5rem;
-  max-width: 400px;
-  width: 100%;
+  width: min(400px, calc(100% - 2rem));
 }
 
-.admin-modal h3 {
+/* Without these, scrolling over the backdrop or inside the dialog scrolls the page behind it. */
+.admin-modal:modal {
+  overscroll-behavior: contain;
+}
+
+.admin-modal::backdrop {
+  background: rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+.admin-modal h1 {
   margin-bottom: 1rem;
   font-size: 1.1rem;
 }
@@ -86,12 +98,29 @@
 }
 
 .admin-modal input,
-.admin-modal select {
+.admin-modal select,
+.admin-modal textarea {
   width: 100%;
+  min-height: 44px;
   padding: 0.5rem 0.75rem;
   margin-bottom: 1rem;
-  border: 1px solid #ccc;
+  border: 1px solid #767676;
   border-radius: 6px;
+}
+
+.admin-modal .field-hint {
+  margin: -0.75rem 0 1rem;
+}
+
+.admin-modal-error {
+  color: var(--error);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* Kept in the page (empty) so the alert region is announced reliably when filled. */
+.admin-modal-error:empty {
+  margin: 0;
 }
 
 .admin-modal-actions {

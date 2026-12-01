@@ -42,8 +42,13 @@
   background: #fafafa;
 }
 
-.tarifas-table td:first-child {
+.tarifas-table th[scope="row"] {
   text-align: left;
+  background: transparent;
+}
+
+.tarifas-table td {
+  font-variant-numeric: tabular-nums;
 }
 
 .tarifas-note {

@@ -9,27 +9,38 @@
   font-size: 1.5rem;
 }
 
-.rastrear-hint {
-  color: #666;
-  font-size: 0.9rem;
+.rastrear-form {
   margin-bottom: 1rem;
 }
 
-.rastrear-form {
+.rastrear-label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.rastrear-hint {
+  color: #666;
+  font-size: 0.9rem;
+  margin-bottom: 0.5rem;
+}
+
+.rastrear-row {
   display: flex;
   gap: 0.5rem;
-  margin-bottom: 1rem;
 }
 
 .rastrear-input {
   flex: 1;
+  min-width: 0;
+  min-height: 48px;
   padding: 0.6rem 0.75rem;
-  border: 1px solid #ccc;
+  border: 1px solid #767676;
   border-radius: 8px;
-  font-size: 1rem;
 }
 
 .rastrear-form button {
+  min-height: 48px;
   padding: 0.6rem 1.2rem;
   background: #e85a1c;
   color: #fff;
@@ -43,8 +54,13 @@
 }
 
 .rastrear-error {
-  color: #c00;
+  color: var(--error);
+  font-weight: 600;
   margin-bottom: 1rem;
+}
+
+.rastrear-error:empty {
+  margin: 0;
 }
 
 .rastrear-result {
@@ -69,6 +85,7 @@
 }
 
 .rastrear-share {
+  min-height: 36px;
   padding: 0.4rem 0.8rem;
   font-size: 0.85rem;
   border: 1px solid #e85a1c;
@@ -91,6 +108,7 @@
 }
 
 .rastrear-timeline {
+  list-style: none;
   margin-top: 1.25rem;
   padding-top: 1rem;
   border-top: 1px solid #eee;

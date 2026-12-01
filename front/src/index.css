@@ -15,6 +15,8 @@
   --gray-400: #9ca3af;
   --gray-600: #4b5563;
   --gray-800: #1f2937;
+  --error: #b3261e;
+  --focus: #1f2937;
 }
 
 body {
@@ -22,4 +24,84 @@ body {
   background-color: var(--background);
   color: var(--gray-800);
   line-height: 1.6;
+}
+
+/* Form controls inherit the page font and never drop below 16px (avoids iOS zoom on focus). */
+input,
+select,
+textarea,
+button {
+  font: inherit;
+}
+
+input,
+select,
+textarea {
+  font-size: max(1rem, 1em);
+}
+
+/* Visible keyboard focus on every interactive element. */
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Fields: label above control, hint and error below. */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-block-start: 0.75rem;
+}
+
+.field-hint {
+  font-size: 0.85rem;
+  color: var(--gray-600);
+}
+
+.field-error {
+  display: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--error);
+}
+
+.required-note {
+  font-size: 0.85rem;
+  color: var(--gray-600);
+  margin-block-end: 1rem;
+}
+
+/* Errors only after the user has interacted with the field (or tried to submit). */
+:is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) {
+  border-color: var(--error);
+  border-width: 2px;
+}
+
+:is(input, select, textarea):is(:user-invalid, .user-invalid-fallback) ~ .field-error {
+  display: block;
+}
+
+/* Hides content visually but keeps it in the accessibility tree. */
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

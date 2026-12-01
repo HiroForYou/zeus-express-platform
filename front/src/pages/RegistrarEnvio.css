@@ -6,8 +6,8 @@
 }
 
 .registrar-page h1,
-.registrar-confirm h2 {
-  margin-bottom: 1rem;
+.registrar-confirm h1 {
+  margin-bottom: 0.5rem;
   font-size: 1.5rem;
 }
 
@@ -24,19 +24,29 @@
 }
 
 .registrar-form label {
-  display: block;
-  margin-top: 0.75rem;
-  margin-bottom: 0.25rem;
   font-size: 0.9rem;
 }
 
-.registrar-form input,
+.registrar-form input:not([type='radio']),
 .registrar-form select {
   width: 100%;
+  min-height: 48px;
   padding: 0.5rem 0.75rem;
-  border: 1px solid #ccc;
+  border: 1px solid #767676;
   border-radius: 6px;
-  font-size: 1rem;
+}
+
+/* Nested group for the size radios: no second box inside the "Paquete" box. */
+.registrar-form .size-fieldset {
+  border: none;
+  padding: 0;
+  margin: 0.75rem 0 0;
+}
+
+.registrar-form .size-fieldset legend {
+  padding: 0;
+  font-weight: 400;
+  font-size: 0.9rem;
 }
 
 .size-options {
@@ -49,30 +59,50 @@
 .size-option {
   display: flex;
   align-items: center;
-  margin: 0 !important;
+  gap: 0.35rem;
+  min-height: 48px;
+  padding-inline: 0.75rem;
+  border: 1px solid #767676;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.size-option:has(input:checked) {
+  border-color: var(--primary);
+  border-width: 2px;
+  font-weight: 600;
 }
 
 .size-option input {
-  width: auto;
-  margin-right: 0.35rem;
+  accent-color: var(--primary);
 }
 
 .price-preview {
-  margin-top: 0.5rem;
+  margin-top: 0.75rem;
   font-weight: 600;
-  color: #0a5;
+  color: #0a6b3d;
+}
+
+.price-preview:empty {
+  margin: 0;
 }
 
 .form-error {
-  color: #c00;
+  color: var(--error);
+  font-weight: 600;
   margin: 1rem 0;
+}
+
+.form-error:empty {
+  margin: 0;
 }
 
 .registrar-form button[type="submit"] {
   width: 100%;
+  min-height: 48px;
   padding: 0.75rem 1rem;
   margin-top: 1rem;
-  background: #e85a1c;
+  background: var(--primary);
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -102,13 +132,22 @@
   padding: 1rem;
   background: #f0f8ff;
   border-radius: 8px;
-  cursor: pointer;
   margin: 0.5rem 0;
+}
+
+.copy-code-button {
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--primary);
+  background: #fff;
+  color: var(--primary-hover);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.9rem;
 }
 
 .registrar-confirm .price {
   font-size: 1.1rem;
-  margin: 0.5rem 0;
+  margin: 1rem 0 0.5rem;
 }
 
 .registrar-confirm .cod-note {
@@ -125,17 +164,18 @@
 }
 
 .registrar-actions button {
+  min-height: 44px;
   padding: 0.6rem 1.2rem;
   border-radius: 8px;
-  border: 1px solid #e85a1c;
+  border: 1px solid var(--primary);
   background: #fff;
-  color: #e85a1c;
+  color: var(--primary-hover);
   cursor: pointer;
   font-size: 0.95rem;
 }
 
 .registrar-actions button:first-child {
-  background: #e85a1c;
+  background: var(--primary);
   color: #fff;
-  border-color: #e85a1c;
+  border-color: var(--primary);
 }

@@ -22,35 +22,48 @@ export default function AdminLogin() {
       localStorage.setItem('zeus_admin_token', res.access_token);
       navigate('/admin/envios', { replace: true });
     } catch (err) {
-      setError('Credenciales incorrectas.');
+      if (err instanceof ApiError && (err.status === 401 || err.status === 400)) {
+        setError('El email o la contraseña no son correctos.');
+      } else {
+        setError('No se pudo conectar con el servidor. Inténtalo de nuevo.');
+      }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="admin-login-page">
-      <h1>Admin Zeus Express</h1>
-      <form onSubmit={handleSubmit} className="admin-login-form">
-        <label>Email</label>
+    <main className="admin-login-page">
+      <h1 id="admin-login-title">Admin Zeus Express</h1>
+      <form onSubmit={handleSubmit} className="admin-login-form" aria-labelledby="admin-login-title" method="post">
+        <label htmlFor="admin-email">Email</label>
         <input
+          id="admin-email"
+          name="email"
           type="email"
+          autoComplete="username"
+          spellCheck={false}
+          enterKeyHint="next"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
         />
-        <label>Contraseña</label>
+        <label htmlFor="admin-password">Contraseña</label>
         <input
+          id="admin-password"
+          name="password"
           type="password"
+          autoComplete="current-password"
+          enterKeyHint="done"
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
-        {error && <p className="admin-login-error">{error}</p>}
+        <p className="admin-login-error" role="alert">{error}</p>
         <button type="submit" disabled={loading}>
           {loading ? 'Entrando…' : 'Entrar'}
         </button>
       </form>
-    </div>
+    </main>
   );
 }
