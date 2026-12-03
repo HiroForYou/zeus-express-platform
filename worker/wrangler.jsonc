@@ -17,8 +17,7 @@
     {
       "binding": "DB",
       "database_name": "zeus-db",
-      // Replace with the id printed by `wrangler d1 create zeus-db` (see DEPLOYMENT.md).
-      // Local development works with this placeholder.
+      // Id printed by `wrangler d1 create zeus-db`. Not a secret.
       "database_id": "5eeaeb05-7c4b-4073-81c2-513a57af5730",
       "migrations_dir": "migrations"
     }

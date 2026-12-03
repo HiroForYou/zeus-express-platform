@@ -20,6 +20,10 @@ coverage/
 # Estado local de Wrangler (D1 local, caché de builds)
 .wrangler/
 
+# Documentación interna (solo local)
+DEPLOYMENT.md
+MIGRATION_PLAN.md
+
 # Logs
 logs/
 *.log

@@ -91,7 +91,7 @@ jobs:
       - name: Comprobar configuración
         run: |
           if grep -q '00000000-0000-0000-0000-000000000000' wrangler.jsonc; then
-            echo "::error::wrangler.jsonc aún tiene el database_id de ejemplo. Ver DEPLOYMENT.md §2.2."
+            echo "::error::wrangler.jsonc aún tiene el database_id de ejemplo. Crea la base con 'wrangler d1 create zeus-db' y copia su id."
             exit 1
           fi
           if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then

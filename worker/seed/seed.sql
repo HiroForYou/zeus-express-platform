@@ -1,5 +1,5 @@
 -- Datos iniciales del MVP: tarifas, envíos demo (dominio demo.zeusexpress.test) y su historial.
--- Exportado de la base SQLite del back NestJS original (commit c19e037). Este archivo es ahora la fuente.
+-- Exportado de la base SQLite del back NestJS original (commit d24a0e5). Este archivo es ahora la fuente.
 -- Idempotente: INSERT OR IGNORE por clave primaria. Una sentencia por línea (los tests dependen de ello).
 
 -- pricing_rates: 36 filas
