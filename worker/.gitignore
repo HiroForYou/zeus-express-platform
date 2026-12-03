@@ -5,7 +5,3 @@ dist
 .dev.vars
 .dev.vars.*
 !.dev.vars.example
-parity-report.txt
-# Scratch files
-.run.cmd
-.run.log

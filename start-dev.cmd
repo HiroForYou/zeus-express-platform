@@ -1,8 +1,6 @@
 @echo off
 rem Levanta la API (Cloudflare Worker con wrangler dev, puerto 8787) y el front (Vite, puerto 5173).
 rem Ctrl+C detiene ambos.
-rem El back NestJS original (back/) sigue disponible: pnpm --dir back start:dev y
-rem set API_PROXY_TARGET=http://localhost:3000 antes de arrancar el front.
 setlocal
 set "ROOT=%~dp0"
 cd /d "%ROOT%"

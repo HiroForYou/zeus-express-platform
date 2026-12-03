@@ -12,7 +12,6 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "cf-typegen": "wrangler types --env-interface CloudflareBindings",
-    "seed:build": "node scripts/build-seed.mjs",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
     "db:seed:local": "wrangler d1 execute DB --local --file seed/seed.sql",
@@ -21,8 +20,7 @@
     "db:reset:local": "node scripts/reset-local-db.mjs && pnpm db:setup:local",
     "admin:local": "node scripts/create-admin.mjs --local",
     "admin:remote": "node scripts/create-admin.mjs --remote",
-    "smoke": "node ../back/scripts/smoke.mjs",
-    "parity": "node scripts/parity.mjs"
+    "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {
     "hono": "^4.13.23"

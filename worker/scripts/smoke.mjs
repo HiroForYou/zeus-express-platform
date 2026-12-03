@@ -1,7 +1,7 @@
-// Recorre el flujo completo contra una API en marcha.
-//   BASE_URL=http://localhost:3100 node scripts/smoke.mjs
-// Usa QA_ADMIN_EMAIL / QA_ADMIN_PASSWORD (del entorno o de back/.env).
-// ATENCIÓN: crea envíos reales. Apúntalo a una base de pruebas.
+// Recorre el flujo completo contra una API en marcha (por defecto `wrangler dev`).
+//   BASE_URL=http://localhost:8787 pnpm smoke
+// Usa QA_ADMIN_EMAIL / QA_ADMIN_PASSWORD (del entorno o de worker/.env): un administrador existente.
+// ATENCIÓN: crea envíos reales y cambia una tarifa (la restaura al final). Apúntalo a una base de pruebas.
 import { readFileSync } from 'node:fs';
 
 try {
@@ -11,7 +11,7 @@ try {
   }
 } catch { /* sin .env */ }
 
-const BASE = process.env.BASE_URL ?? 'http://localhost:3100';
+const BASE = process.env.BASE_URL ?? 'http://localhost:8787';
 const EMAIL = process.env.QA_ADMIN_EMAIL;
 const PASSWORD = process.env.QA_ADMIN_PASSWORD;
 if (!EMAIL || !PASSWORD) {

@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react'
 
 // Dev only. The API runs in `wrangler dev` (worker/, port 8787). In production the
 // front and the API share one origin (Cloudflare Workers + Static Assets), so no proxy.
-// API_PROXY_TARGET points the dev server elsewhere, e.g. the old Nest back on :3000.
+// API_PROXY_TARGET points the dev server at another API instance.
 const apiTarget = (globalThis as { process?: { env?: Record<string, string | undefined> } })
   .process?.env?.API_PROXY_TARGET ?? 'http://localhost:8787'
 

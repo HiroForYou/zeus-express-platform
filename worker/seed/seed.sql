@@ -1,6 +1,6 @@
--- Generado por worker/scripts/build-seed.mjs. No editar a mano.
--- Origen: back/data/zeus.sqlite
--- Idempotente: INSERT OR IGNORE por clave primaria.
+-- Datos iniciales del MVP: tarifas, envíos demo (dominio demo.zeusexpress.test) y su historial.
+-- Exportado de la base SQLite del back NestJS original (commit c19e037). Este archivo es ahora la fuente.
+-- Idempotente: INSERT OR IGNORE por clave primaria. Una sentencia por línea (los tests dependen de ello).
 
 -- pricing_rates: 36 filas
 INSERT OR IGNORE INTO "pricing_rates" ("id", "origin", "destination", "package_size", "price", "active", "created_at", "updated_at") VALUES ('9236072c-d62b-4cfe-b2dc-9a1fdf41738f', 'Lima', 'Tarapoto', 'envelope', 8, 1, '2026-12-03 02:51:05', '2026-12-03 02:51:05');
