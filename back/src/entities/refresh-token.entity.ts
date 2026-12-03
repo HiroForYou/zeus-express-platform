@@ -8,13 +8,14 @@ import {
     Index,
 } from 'typeorm';
 import { User } from './user.entity';
+import { DATETIME_TYPE } from './column-types';
 
 @Entity('refresh_tokens')
 export class RefreshToken {
     @PrimaryGeneratedColumn('uuid')
     id: string;
 
-    @Column({ name: 'user_id', type: 'uuid' })
+    @Column({ name: 'user_id', type: 'varchar', length: 36 })
     userId: string;
 
     @ManyToOne(() => User, { onDelete: 'CASCADE' })
@@ -25,7 +26,7 @@ export class RefreshToken {
     @Column({ name: 'token_hash', type: 'text', unique: true })
     tokenHash: string;
 
-    @Column({ name: 'expires_at', type: 'timestamp' })
+    @Column({ name: 'expires_at', type: DATETIME_TYPE })
     expiresAt: Date;
 
     @Column({ type: 'boolean', default: false })

@@ -1,4 +1,4 @@
-import { IsString, IsOptional, IsIn } from 'class-validator';
+import { IsString, IsOptional, IsIn, Matches, MaxLength } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 export class UpdateStatusDto {
@@ -14,16 +14,18 @@ export class UpdateStatusDto {
   @ApiPropertyOptional({ example: 'Lima', description: 'Ubicación actual del paquete' })
   @IsOptional()
   @IsString()
+  @MaxLength(255)
   location?: string;
 
   @ApiPropertyOptional({ example: '2025-12-31', description: 'Fecha estimada de entrega (YYYY-MM-DD)' })
   @IsOptional()
-  @IsString()
+  @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'eta_date debe tener formato YYYY-MM-DD' })
   eta_date?: string;
 
   @ApiPropertyOptional({ example: 'En camino al almacén', description: 'Notas adicionales' })
   @IsOptional()
   @IsString()
+  @MaxLength(500)
   notes?: string;
 }
 

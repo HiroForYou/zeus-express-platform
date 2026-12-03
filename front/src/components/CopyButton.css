@@ -3,9 +3,29 @@
   display: inline-flex;
 }
 
-.copy button {
+/* Default look, kept at zero specificity so any className on the button can override it. */
+:where(.copy) button {
   min-inline-size: 24px;
-  min-block-size: 24px;
+  min-block-size: 38px;
+  padding: 0.35rem 0.9rem;
+  border: 1.5px solid var(--gray-200);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--gray-800);
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+:where(.copy) button:hover {
+  border-color: var(--primary);
+  color: var(--primary-hover);
+}
+
+:where(.copy) button[data-copied] {
+  border-color: var(--success);
+  color: var(--success);
 }
 
 /* Hidden with opacity, not display/visibility, so the text stays in the accessibility tree. */

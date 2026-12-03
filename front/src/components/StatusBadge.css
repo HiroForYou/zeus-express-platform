@@ -1,0 +1,21 @@
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--gray-100);
+  color: var(--gray-800);
+}
+
+.badge-shipment-registered { background: var(--info-soft); color: var(--info); }
+.badge-shipment-in_transit { background: var(--warning-soft); color: var(--warning); }
+.badge-shipment-arrived { background: var(--primary-soft); color: var(--primary-hover); }
+.badge-shipment-delivered { background: var(--success-soft); color: var(--success); }
+.badge-shipment-cancelled { background: var(--error-soft); color: var(--error); }
+
+.badge-payment-paid { background: var(--success-soft); color: var(--success); }
+.badge-payment-pending { background: var(--warning-soft); color: var(--warning); }
+.badge-payment-cod { background: var(--info-soft); color: var(--info); }
+.badge-payment-refunded { background: var(--gray-200); color: var(--gray-800); }

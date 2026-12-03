@@ -1,0 +1,115 @@
+# CI + despliegue a Cloudflare Workers.
+#
+# - Pull requests: typecheck + tests (no despliega).
+# - Push a main: lo mismo y, si pasa, aplica migraciones D1 pendientes y despliega.
+#
+# Secretos del repositorio necesarios (Settings → Secrets and variables → Actions):
+#   CLOUDFLARE_API_TOKEN   token con permisos Workers Scripts:Edit y D1:Edit
+#   CLOUDFLARE_ACCOUNT_ID  id de la cuenta de Cloudflare
+# JWT_SECRET NO va aquí: vive en Cloudflare (`wrangler secret put`) y el deploy lo conserva.
+name: CI / Deploy
+
+on:
+  pull_request:
+    paths: ['worker/**', 'front/**', '.github/workflows/deploy.yml']
+  push:
+    branches: [main]
+    paths: ['worker/**', 'front/**', '.github/workflows/deploy.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: |
+            front/pnpm-lock.yaml
+            worker/pnpm-lock.yaml
+
+      - name: Instalar dependencias
+        run: |
+          pnpm --dir front install --frozen-lockfile
+          pnpm --dir worker install --frozen-lockfile
+
+      - name: Compilar el front
+        run: pnpm --dir front build
+
+      - name: Typecheck
+        run: pnpm --dir worker typecheck
+
+      - name: Tests (workerd + D1 local)
+        run: pnpm --dir worker test
+
+      - name: Guardar el build del front
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: front-dist
+          path: front/dist
+          retention-days: 1
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    # Nunca dos despliegues a la vez; uno en curso termina antes de empezar el siguiente.
+    concurrency:
+      group: cloudflare-production
+      cancel-in-progress: false
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: worker/pnpm-lock.yaml
+
+      - name: Comprobar configuración
+        run: |
+          if grep -q '00000000-0000-0000-0000-000000000000' wrangler.jsonc; then
+            echo "::error::wrangler.jsonc aún tiene el database_id de ejemplo. Ver DEPLOYMENT.md §2.2."
+            exit 1
+          fi
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::Faltan los secretos CLOUDFLARE_API_TOKEN o CLOUDFLARE_ACCOUNT_ID."
+            exit 1
+          fi
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Traer el build del front
+        uses: actions/download-artifact@v4
+        with:
+          name: front-dist
+          path: front/dist
+
+      # Las migraciones van antes que el código nuevo. Wrangler solo aplica las pendientes.
+      - name: Migraciones D1
+        run: pnpm exec wrangler d1 migrations apply DB --remote
+
+      - name: Desplegar
+        run: pnpm exec wrangler deploy

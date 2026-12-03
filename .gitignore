@@ -14,6 +14,11 @@ coverage/
 .env
 .env.*
 !.env.example
+.dev.vars
+.dev.vars.*
+
+# Estado local de Wrangler (D1 local, caché de builds)
+.wrangler/
 
 # Logs
 logs/

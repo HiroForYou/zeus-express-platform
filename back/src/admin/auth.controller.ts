@@ -1,6 +1,9 @@
 import { Controller, Post, Get, Body, Req, Res, UseGuards, UnauthorizedException } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { Request, Response } from 'express';
+import { Throttle } from '@nestjs/throttler';
+import { CurrentAdmin } from './current-admin.decorator';
+import { User } from '../entities/user.entity';
 import { AuthService } from './auth.service';
 import { LoginDto } from './dto/login.dto';
 import { JwtAuthGuard } from './jwt-auth.guard';
@@ -10,6 +13,8 @@ import { JwtAuthGuard } from './jwt-auth.guard';
 export class AuthController {
   constructor(private readonly authService: AuthService) { }
 
+  // Brute-force protection: 5 attempts per minute per IP.
+  @Throttle({ default: { limit: Number(process.env.THROTTLE_LOGIN_LIMIT ?? 5), ttl: 60_000 } })
   @Post('login')
   @ApiOperation({ summary: 'Iniciar sesión como administrador' })
   @ApiResponse({ status: 201, description: 'Token JWT retornado correctamente y refresh token en cookie.' })
@@ -76,9 +81,8 @@ export class AuthController {
   @ApiOperation({ summary: 'Obtener información del usuario autenticado' })
   @ApiResponse({ status: 200, description: 'Datos del usuario.' })
   @ApiResponse({ status: 401, description: 'Token ausente o inválido.' })
-  async getMe(@Req() req: any) {
-    const user = await this.authService.validateUser(req.user.sub);
-    if (!user) throw new UnauthorizedException('Usuario no válido');
+  async getMe(@CurrentAdmin() user: User) {
+    // JwtStrategy.validate() already loaded and checked the admin; req.user is the User entity.
 
     return {
       success: true,

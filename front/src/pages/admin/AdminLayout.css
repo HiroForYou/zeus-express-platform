@@ -1,0 +1,141 @@
+.admin-shell {
+  min-height: 100vh;
+  background: var(--background);
+}
+
+.admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.admin-topbar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  width: min(100% - 2rem, 1240px);
+  margin-inline: auto;
+  min-height: 64px;
+}
+
+.admin-nav {
+  display: flex;
+  gap: 0.25rem;
+  flex: 1;
+  overflow-x: auto;
+}
+
+.admin-nav-link {
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  white-space: nowrap;
+  color: var(--gray-800);
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.admin-nav-link:hover,
+.admin-nav-link.active {
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+}
+
+.admin-user {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.88rem;
+}
+
+.admin-user-email {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--gray-600);
+}
+
+.admin-site-link {
+  color: var(--gray-600);
+}
+
+.admin-logout {
+  min-height: 38px;
+  padding: 0.3rem 1rem;
+}
+
+.admin-main {
+  width: min(100% - 2rem, 1240px);
+  margin: 0 auto;
+  padding-block: 1.5rem 3rem;
+  display: grid;
+  /* minmax(0, ...) lets wide tables scroll inside their card instead of stretching the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  align-content: start;
+}
+
+.admin-page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.admin-page-head h1 {
+  font-size: 1.5rem;
+}
+
+.admin-page-head p {
+  color: var(--gray-600);
+  font-size: 0.92rem;
+}
+
+.card-title {
+  margin-bottom: 1rem;
+  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.muted {
+  color: var(--gray-600);
+  font-size: 0.9rem;
+}
+
+.admin-error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--error-soft);
+  color: var(--error);
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .admin-user-email,
+  .admin-site-link {
+    display: none;
+  }
+
+  .admin-nav {
+    order: 3;
+    flex-basis: 100%;
+    padding-bottom: 0.5rem;
+  }
+
+  .admin-user {
+    margin-inline-start: auto;
+  }
+}

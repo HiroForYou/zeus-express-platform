@@ -10,7 +10,7 @@ export class TrackingHistory {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column({ name: 'shipment_id', type: 'uuid' })
+  @Column({ name: 'shipment_id', type: 'varchar', length: 36 })
   shipmentId: string;
 
   @Column({ name: 'shipment_type', type: 'varchar', length: 20 })
@@ -25,7 +25,7 @@ export class TrackingHistory {
   @Column({ type: 'text', nullable: true })
   notes: string | null;
 
-  @Column({ name: 'changed_by', type: 'uuid', nullable: true })
+  @Column({ name: 'changed_by', type: 'varchar', length: 36, nullable: true })
   changedBy: string | null;
 
   @CreateDateColumn({ name: 'created_at' })

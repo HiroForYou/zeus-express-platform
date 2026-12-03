@@ -1,286 +1,206 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import './Landing.css'
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { api, PricingResponse } from './api/client';
+import { useReveal } from './hooks/useReveal';
+import './Landing.css';
 
-const TruckIcon = ({ fill = '#e85a1c', size = 80 }: { fill?: string; size?: number }) => (
-  <svg width={size} height={size * 0.75} viewBox="0 0 24 24" fill={fill} aria-hidden="true">
-    <path d="M20 8h-3V4H3c-1.1 0-2 .9-2 2v11h2c0 1.66 1.34 3 3 3s3-1.34 3-3h6c0 1.66 1.34 3 3 3s3-1.34 3-3h2v-5l-3-4zM6 18.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm13.5-9l1.96 2.5H17V9.5h2.5zm-1.5 9c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z" />
-  </svg>
-)
+const STEPS = [
+  { n: '1', title: 'Registra tu envío', text: 'Completa los datos en un par de minutos y recibe tu código de rastreo al instante.' },
+  { n: '2', title: 'Lo recogemos y movemos', text: 'Tu paquete sale de nuestro almacén en Lima y viaja con seguimiento en cada tramo.' },
+  { n: '3', title: 'Pagas al recibir', text: 'El destinatario paga contra entrega. Sin pagos por adelantado ni cargos ocultos.' },
+];
+
+const SERVICES = [
+  {
+    title: 'Paquetería Express',
+    text: 'Envíos rápidos y seguros para tus paquetes urgentes, de sobres a cajas de 10 kg.',
+    image: '/images/service-express.jpg',
+    alt: 'Una persona entrega una caja de cartón a otra',
+    to: '/registrar',
+    cta: 'Registrar envío',
+  },
+  {
+    title: 'Flete de Carga Comercial',
+    text: 'Soluciones logísticas para tu negocio, con costos optimizados por volumen.',
+    image: '/images/service-comercial.jpg',
+    alt: 'Vista aérea de un puerto con miles de contenedores',
+    to: '/tarifas',
+    cta: 'Ver tarifas',
+  },
+  {
+    title: 'Flete de Carga Agrícola',
+    text: 'Transporte confiable de tus productos del campo hasta su destino.',
+    image: '/images/service-agricola.jpg',
+    alt: 'Campo de cultivo dorado al atardecer',
+    to: '/tarifas',
+    cta: 'Ver tarifas',
+  },
+];
+
+const STATS = [
+  { value: '6', label: 'destinos en el país' },
+  { value: '24/7', label: 'seguimiento en línea' },
+  { value: '100%', label: 'pago contra entrega' },
+];
+
+function useFromPrices() {
+  const [prices, setPrices] = useState<{ city: string; from: number }[] | null>(null);
+  useEffect(() => {
+    let alive = true;
+    api<PricingResponse>('/api/pricing')
+      .then((res) => {
+        if (!alive) return;
+        setPrices(
+          res.data.map((d) => ({ city: d.destination, from: Math.min(...d.rates.map((r) => r.price)) })),
+        );
+      })
+      .catch(() => alive && setPrices([]));
+    return () => {
+      alive = false;
+    };
+  }, []);
+  return prices;
+}
 
 export default function Landing() {
-  const [mobileNavOpen, setMobileNavOpen] = useState(false)
+  const navigate = useNavigate();
+  const [code, setCode] = useState('');
+  const prices = useFromPrices();
+  useReveal(prices); // re-scan once the async destination cards exist
+
+  const onTrack = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = code.trim().toUpperCase();
+    navigate(trimmed ? `/rastrear?code=${encodeURIComponent(trimmed)}` : '/rastrear');
+  };
 
   return (
-    <>
-      {/* Top Bar */}
-      <div className="top-bar">
-        <div className="container">
-          <div className="top-bar-content">
-            <div className="top-bar-left">
-              <a href="#">
-                <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-                </svg>
-                Encuentra tu agencia
-              </a>
-              <Link to="/rastrear">
-                <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M21 16.5c-1.14-.5-2.31-.83-3.5-1V14c1.44.3 2.81.68 4.11 1.14.12.04.22.16.22.28v2.08c0 .12-.08.22-.19.26-.95.32-1.87.61-2.81.84-.25.06-.47-.12-.47-.38v-1.72zm-9.5-.5c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4zm0-2c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z" />
-                </svg>
-                RASTREA
-              </Link>
-              <a href="#">
-                <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zM9 6c0-1.66 1.34-3 3-3s3 1.34 3 3v2H9V6zm9 14H6V10h12v10zm-6-3c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2z" />
-                </svg>
-                RASTREA
-              </a>
-            </div>
-            <div className="top-bar-right">
-              <a href="#">
-                <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z" />
-                </svg>
-                PE
-              </a>
-              <a href="#">
-                <svg width="14" height="14" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z" />
-                </svg>
-              </a>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Header */}
-      <header className="header">
-        <div className="container">
-          <div className="header-content">
-            <div className="logo">
-              <div className="logo-icon">ZE</div>
-              <div className="logo-text"><span>Z</span>EUS</div>
-            </div>
-
-            <nav className="nav" aria-label="Principal">
-              <a href="#" className="nav-item active">
-                <svg className="nav-icon" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
-                </svg>
-                Inicio
-              </a>
-              <a href="#" className="nav-item">
-                <svg className="nav-icon" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
-                </svg>
-                Servicios
-              </a>
-              <a href="#" className="nav-item">
-                <svg className="nav-icon" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-                </svg>
-                Rastrea
-              </a>
-              <a href="#" className="nav-item">
-                <svg className="nav-icon" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z" />
-                </svg>
-                Pagado
-              </a>
-              <a href="#" className="nav-item">
-                <svg className="nav-icon" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z" />
-                </svg>
-                Agencias
-              </a>
-              <a href="#" className="nav-item">
-                <svg className="nav-icon" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
-                </svg>
-                Tarifas
-              </a>
-            </nav>
-
-            <button
-              type="button"
-              className="mobile-menu-btn"
-              onClick={() => setMobileNavOpen((o) => !o)}
-              aria-label="Menú"
-              aria-expanded={mobileNavOpen}
-              aria-controls="mobile-nav"
-            >
-              <span className="hamburger" />
-            </button>
-          </div>
-
-          <nav id="mobile-nav" aria-label="Principal" className={`mobile-nav ${mobileNavOpen ? 'active' : ''}`}>
-            <div className="mobile-nav-grid">
-              <a href="#" className="mobile-nav-item">
-                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
-                </svg>
-                Inicio
-              </a>
-              <a href="#" className="mobile-nav-item">
-                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
-                </svg>
-                Servicios
-              </a>
-              <a href="#" className="mobile-nav-item">
-                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-                </svg>
-                Rastrea
-              </a>
-              <a href="#" className="mobile-nav-item">
-                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z" />
-                </svg>
-                Pagado
-              </a>
-              <a href="#" className="mobile-nav-item">
-                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z" />
-                </svg>
-                Agencias
-              </a>
-              <a href="#" className="mobile-nav-item">
-                <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z" />
-                </svg>
-                Tarifas
-              </a>
-            </div>
-          </nav>
-        </div>
-      </header>
-
-      {/* Hero Section */}
-      <section className="hero">
-        <div className="container">
-          <div className="hero-content">
-            <div className="hero-logo">
-              <div className="hero-logo-text">
-                <span className="z">Z</span>EUS
-              </div>
-              <div className="hero-logo-subtitle">EXPRESS</div>
-            </div>
-
-            <div className="hero-trucks">
-              <div className="truck-card">
-                <div className="truck-icon">
-                  <TruckIcon fill="#e85a1c" size={80} />
-                </div>
-              </div>
-              <div className="truck-card">
-                <div className="truck-icon">
-                  <TruckIcon fill="#ff7a3d" size={80} />
-                </div>
-              </div>
-              <div className="truck-card">
-                <div className="truck-icon">
-                  <TruckIcon fill="#ffffff" size={80} />
-                </div>
-              </div>
-            </div>
-
+    <main>
+      {/* Hero */}
+      <section className="hero" aria-labelledby="hero-title">
+        <div className="container hero-grid">
+          <div className="hero-copy">
+            <p className="hero-eyebrow">Envíos y logística en todo el Perú</p>
+            <h1 id="hero-title">
+              Tu carga llega, <span>nosotros la cuidamos</span> en el camino.
+            </h1>
+            <p className="hero-lead">
+              Registra tu envío en minutos, sigue cada tramo en tiempo real y paga solo cuando tu paquete llega a destino.
+            </p>
             <div className="hero-cta">
-              <Link to="/registrar" className="cta-button">Registrar Envío</Link>
-              <Link to="/rastrear" className="cta-button cta-button-secondary">Rastrear mi Paquete</Link>
-              <Link to="/tarifas" className="cta-button cta-button-secondary">Ver Tarifas</Link>
+              <Link to="/registrar" className="btn btn-primary">Registrar envío</Link>
+              <Link to="/tarifas" className="btn btn-ghost">Ver tarifas</Link>
             </div>
+          </div>
+
+          <form className="track-card" onSubmit={onTrack} aria-labelledby="track-title">
+            <h2 id="track-title">Rastrea tu paquete</h2>
+            <p>Ingresa tu código para ver dónde está ahora.</p>
+            <label htmlFor="hero-code" className="visually-hidden">Código de rastreo</label>
+            <input
+              id="hero-code"
+              value={code}
+              onChange={(e) => setCode(e.target.value)}
+              placeholder="ZE-20260203-001"
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+            />
+            <button type="submit" className="btn btn-primary">Consultar</button>
+          </form>
+        </div>
+      </section>
+
+      {/* Stats */}
+      <section className="stats container reveal" aria-label="Zeus Express en cifras">
+        {STATS.map((s) => (
+          <div key={s.label} className="stat">
+            <strong>{s.value}</strong>
+            <span>{s.label}</span>
+          </div>
+        ))}
+      </section>
+
+      {/* Services */}
+      <section className="section container" id="servicios" aria-labelledby="servicios-title">
+        <header className="section-head reveal">
+          <p className="eyebrow">Servicios</p>
+          <h2 id="servicios-title">Una solución para cada tipo de carga</h2>
+        </header>
+        <div className="services-grid">
+          {SERVICES.map((s, i) => (
+            <article key={s.title} className="service-card reveal" style={{ transitionDelay: `${i * 80}ms` }}>
+              <img src={s.image} alt={s.alt} loading="lazy" width="900" height="600" />
+              <div className="service-body">
+                <h3>{s.title}</h3>
+                <p>{s.text}</p>
+                <Link to={s.to} className="service-link">{s.cta} <span aria-hidden="true">→</span></Link>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="section how" aria-labelledby="how-title">
+        <div className="container how-grid">
+          <div className="how-photo reveal">
+            <img src="/images/warehouse.jpg" alt="Pasillo de un almacén con estantes llenos de cajas" loading="lazy" width="1000" height="1333" />
+          </div>
+          <div>
+            <header className="section-head left reveal">
+              <p className="eyebrow">Cómo funciona</p>
+              <h2 id="how-title">Enviar es tan simple como tres pasos</h2>
+            </header>
+            <ol className="steps">
+              {STEPS.map((s, i) => (
+                <li key={s.n} className="step reveal" style={{ transitionDelay: `${i * 90}ms` }}>
+                  <span className="step-n" aria-hidden="true">{s.n}</span>
+                  <div>
+                    <h3>{s.title}</h3>
+                    <p>{s.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
           </div>
         </div>
       </section>
 
-      {/* Services Section */}
-      <section className="services" id="servicios">
-        <div className="container">
-          <div className="services-grid">
-            <div className="service-card">
-              <div className="service-image">
-                <div className="service-placeholder">
-                  <TruckIcon fill="#e85a1c" size={100} />
-                </div>
-              </div>
-              <div className="service-content">
-                <h3 className="service-title">Paquetería Express</h3>
-                <p className="service-description">Envíos rápidos y seguros para tus paquetes urgentes</p>
-                <a href="#" className="service-button">Más Detalles</a>
-              </div>
-            </div>
-
-            <div className="service-card">
-              <div className="service-image">
-                <div className="service-placeholder">
-                  <TruckIcon fill="#ff7a3d" size={100} />
-                </div>
-              </div>
-              <div className="service-content">
-                <h3 className="service-title">Flete Carga Comercial</h3>
-                <p className="service-description">Soluciones logísticas para tu negocio, optimizamos costos.</p>
-                <a href="#" className="service-button">Más Detalles</a>
-              </div>
-            </div>
-
-            <div className="service-card">
-              <div className="service-image">
-                <div className="service-placeholder">
-                  <TruckIcon fill="#2d2d2d" size={100} />
-                </div>
-              </div>
-              <div className="service-content">
-                <h3 className="service-title">Flete Carga Agrícola</h3>
-                <p className="service-description">Transporte confiable para tus productos del campo a su destino</p>
-                <a href="#" className="service-button">Más Detalles</a>
-              </div>
-            </div>
-          </div>
-        </div>
+      {/* Destinations */}
+      <section className="section container" aria-labelledby="dest-title">
+        <header className="section-head reveal">
+          <p className="eyebrow">Destinos</p>
+          <h2 id="dest-title">Llegamos donde tu negocio lo necesita</h2>
+        </header>
+        <ul className="dest-grid">
+          {prices === null &&
+            Array.from({ length: 6 }, (_, i) => (
+              <li key={i} className="dest-card" aria-hidden="true">
+                <div className="skeleton" style={{ height: 22, width: '60%' }} />
+                <div className="skeleton" style={{ height: 16, width: '40%', marginTop: 10 }} />
+              </li>
+            ))}
+          {prices?.map((p) => (
+            <li key={p.city} className="dest-card reveal">
+              <Link to={`/registrar?destino=${encodeURIComponent(p.city)}`}>
+                <span className="dest-city">{p.city}</span>
+                <span className="dest-price">desde S/ {p.from.toFixed(2)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+        {prices?.length === 0 && <p className="dest-empty">Consulta nuestras tarifas actualizadas en la sección de tarifas.</p>}
       </section>
 
-      {/* Footer */}
-      <footer className="footer">
-        <div className="container">
-          <div className="footer-content">
-            <div className="footer-section">
-              <div className="footer-logo">
-                <div className="footer-logo-icon">ZE</div>
-                <div className="footer-logo-text">ZEUS EXPRESS</div>
-              </div>
-              <p>&copy; 2024 ZEUS EXPRESS. TODOS LOS DERECHOS RESERVADOS.</p>
-            </div>
-
-            <div className="footer-section">
-              <h4>Compromiso de calidad</h4>
-              <p>Recopilamos la confianza en cada orden y entrega.</p>
-              <p>Facilitamos envíos</p>
-            </div>
-
-            <div className="footer-section">
-              <h4>Contacto</h4>
-              <a href="#">www.zeusexpress.pe</a>
-              <a href="tel:50033833">Tel: 500 33 833</a>
-              <a href="mailto:contacto@zeusexpress.pe">contacto@zeusexpress.pe</a>
-            </div>
-
-            <div className="footer-section">
-              <h4>Enlaces Rápidos</h4>
-              <Link to="/">Inicio</Link>
-              <Link to="/registrar">Registrar Envío</Link>
-              <Link to="/rastrear">Rastrear Envío</Link>
-              <Link to="/tarifas">Tarifas</Link>
-              <Link to="/admin">Admin</Link>
-            </div>
-          </div>
-
-          <div className="footer-bottom">
-            <p>&copy; 2024 ZEUS EXPRESS. TODOS LOS DERECHOS RESERVADOS.</p>
-          </div>
+      {/* Final CTA */}
+      <section className="cta-band" aria-labelledby="cta-title">
+        <div className="container cta-inner reveal">
+          <h2 id="cta-title">¿Listo para enviar?</h2>
+          <p>Registra tu primer envío ahora y recibe tu código de rastreo al instante.</p>
+          <Link to="/registrar" className="btn btn-primary">Registrar envío</Link>
         </div>
-      </footer>
-    </>
-  )
+      </section>
+    </main>
+  );
 }

@@ -1,53 +1,82 @@
 .admin-login-page {
-  max-width: 360px;
-  margin: 2rem auto;
-  padding: 1.5rem;
-  border: 1px solid #ddd;
-  border-radius: 12px;
-  background: #fafafa;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background:
+    linear-gradient(rgb(20 20 24 / 0.78), rgb(20 20 24 / 0.78)),
+    url('/images/port.jpg') center / cover no-repeat;
 }
 
-.admin-login-page h1 {
-  margin-bottom: 1.5rem;
-  font-size: 1.25rem;
-  text-align: center;
+.admin-login-form {
+  display: grid;
+  gap: 0.5rem;
+  width: min(100%, 400px);
+  padding: 2rem 1.75rem;
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow-lg);
+  animation: page-enter 0.4s var(--ease) both;
+}
+
+.admin-login-form .brand-mark {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--primary), #ff8a4c);
+  color: var(--white);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+
+.admin-login-form h1 {
+  margin-top: 0.5rem;
+  font-size: 1.4rem;
+}
+
+.admin-login-sub {
+  margin-bottom: 0.75rem;
+  color: var(--gray-600);
+  font-size: 0.92rem;
 }
 
 .admin-login-form label {
-  display: block;
-  margin-bottom: 0.25rem;
+  margin-top: 0.4rem;
+  font-weight: 600;
   font-size: 0.9rem;
 }
 
 .admin-login-form input {
-  width: 100%;
-  padding: 0.6rem 0.75rem;
-  margin-bottom: 1rem;
-  border: 1px solid #ccc;
-  border-radius: 6px;
+  min-height: 46px;
+  padding: 0.55rem 0.85rem;
+  border: 1.5px solid var(--gray-400);
+  border-radius: var(--radius-sm);
+}
+
+.admin-login-form input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgb(232 90 28 / 0.25);
 }
 
 .admin-login-error {
   color: var(--error);
-  margin-bottom: 0.75rem;
+  font-weight: 600;
   font-size: 0.9rem;
 }
 
-/* Kept in the page (empty) so the alert region is announced reliably when filled. */
 .admin-login-error:empty {
-  margin: 0;
+  display: none;
 }
 
-.admin-login-form button {
-  width: 100%;
-  padding: 0.7rem;
-  background: #e85a1c;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
+.admin-login-form .btn {
+  margin-top: 0.75rem;
 }
 
-.admin-login-form button:disabled {
-  opacity: 0.7;
+.admin-login-back {
+  margin-top: 0.5rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--gray-600);
 }

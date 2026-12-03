@@ -1,25 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   api,
-  ApiError,
+  errorMessage,
   CreateShipmentBody,
   CreateShipmentResponse,
   PricingResponse,
 } from '../api/client';
 import CopyButton from '../components/CopyButton';
 import { useUserInvalidAria } from '../hooks/useUserInvalidAria';
+import { SIZE_OPTIONS } from '../lib/status';
 import './RegistrarEnvio.css';
 
-const CITIES = ['Tarapoto', 'Pucallpa', 'Ayacucho', 'Pichari', 'San Francisco', 'Cajamarca'];
-const SIZES = [
-  { id: 'envelope', label: 'Sobre' },
-  { id: 'XXS', label: 'Caja XXS' },
-  { id: 'XS', label: 'Caja XS' },
-  { id: 'S', label: 'Caja S' },
-  { id: 'M', label: 'Caja M' },
-  { id: 'L', label: 'Caja L' },
-];
+// Fallback list; the real one comes from the pricing API.
+const DEFAULT_CITIES = ['Tarapoto', 'Pucallpa', 'Ayacucho', 'Pichari', 'San Francisco', 'Cajamarca'];
+const SIZES = SIZE_OPTIONS.map((s) => ({
+  id: s.id,
+  label: s.id === 'envelope' ? 'Sobre' : `Caja ${s.id}`,
+  hint: s.hint,
+}));
 
 // Same limits as the backend (pricing.service.ts). null = no weight limit (documents).
 const WEIGHT_LIMITS: Record<string, number | null> = {
@@ -44,8 +43,36 @@ export default function RegistrarEnvio() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CreateShipmentResponse['data'] | null>(null);
-  const [price, setPrice] = useState<number | null>(null);
-  const [form, setForm] = useState<CreateShipmentBody>(EMPTY_FORM);
+  const [pricing, setPricing] = useState<PricingResponse['data']>([]);
+  const [searchParams] = useSearchParams();
+  const [form, setForm] = useState<CreateShipmentBody>(() => {
+    const destino = searchParams.get('destino') ?? '';
+    return { ...EMPTY_FORM, recipient: { ...EMPTY_FORM.recipient, city: destino } };
+  });
+
+  // Rates are fetched once and the preview is computed locally (no request per click).
+  useEffect(() => {
+    let alive = true;
+    let timer: number | undefined;
+    // The back can be restarting for a moment: retry a few times before giving up.
+    const load = (attempt: number) =>
+      api<PricingResponse>('/api/pricing')
+        .then((res) => alive && setPricing(res.data))
+        .catch(() => {
+          if (alive && attempt < 3) timer = window.setTimeout(() => load(attempt + 1), 1500 * attempt);
+        });
+    load(1);
+    return () => {
+      alive = false;
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  const cities = pricing.length ? pricing.map((d) => d.destination) : DEFAULT_CITIES;
+  const price = useMemo(() => {
+    const dest = pricing.find((d) => d.destination === form.recipient.city);
+    return dest?.rates.find((r) => r.size === form.package.size)?.price ?? null;
+  }, [pricing, form.recipient.city, form.package.size]);
 
   // The form unmounts while the confirmation is shown, so re-attach when it comes back.
   useUserInvalidAria(formRef, !result);
@@ -61,22 +88,6 @@ export default function RegistrarEnvio() {
     setForm((f) => ({ ...f, recipient: { ...f.recipient, ...patch } }));
   const setPackage = (patch: Partial<CreateShipmentBody['package']>) =>
     setForm((f) => ({ ...f, package: { ...f.package, ...patch } }));
-
-  const fetchPrice = async (city: string, size: string) => {
-    try {
-      const res = await api<PricingResponse>('/api/pricing', { parse: 'json' });
-      const dest = res.data.find((d) => d.destination === city);
-      const rate = dest?.rates.find((r) => r.size === size);
-      setPrice(rate ? rate.price : null);
-    } catch {
-      setPrice(null);
-    }
-  };
-
-  const onCityOrSizeChange = (city: string, size: string) => {
-    if (city && size) fetchPrice(city, size);
-    else setPrice(null);
-  };
 
   const weightLimit = WEIGHT_LIMITS[form.package.size] ?? null;
   const sizeLabel = SIZES.find((s) => s.id === form.package.size)?.label ?? form.package.size;
@@ -96,12 +107,7 @@ export default function RegistrarEnvio() {
       });
       setResult(res.data);
     } catch (err) {
-      if (err instanceof ApiError && err.body && typeof err.body === 'object' && 'error' in err.body) {
-        const apiError = (err.body as { error: { message?: string } }).error;
-        setError(apiError.message ?? 'No se pudo registrar el envío. Revisa los datos e inténtalo de nuevo.');
-      } else {
-        setError('No se pudo conectar con el servidor. Inténtalo de nuevo en unos minutos.');
-      }
+      setError(errorMessage(err, 'No se pudo registrar el envío. Revisa los datos e inténtalo de nuevo.'));
     } finally {
       setLoading(false);
     }
@@ -109,7 +115,8 @@ export default function RegistrarEnvio() {
 
   if (result) {
     return (
-      <main className="registrar-confirm">
+      <main className="registrar-confirm card">
+        <p className="confirm-check" aria-hidden="true">✓</p>
         <h1 ref={confirmHeadingRef} tabIndex={-1}>Envío registrado</h1>
         <p className="tracking-label" id="tracking-label">Tu código de rastreo</p>
         <p className="tracking-code" aria-labelledby="tracking-label">{result.tracking_code}</p>
@@ -122,14 +129,14 @@ export default function RegistrarEnvio() {
         <p className="price">Precio: S/ {result.price.toFixed(2)}</p>
         <p className="cod-note">Pago contra entrega en destino.</p>
         <div className="registrar-actions">
-          <button type="button" onClick={() => navigate(`/rastrear?code=${encodeURIComponent(result.tracking_code)}`)}>
+          <button type="button" className="btn btn-primary" onClick={() => navigate(`/rastrear?code=${encodeURIComponent(result.tracking_code)}`)}>
             Rastrear envío
           </button>
           <button
             type="button"
+            className="btn btn-outline"
             onClick={() => {
               setResult(null);
-              setPrice(null);
               setForm(EMPTY_FORM);
             }}
           >
@@ -142,9 +149,14 @@ export default function RegistrarEnvio() {
 
   return (
     <main className="registrar-page">
-      <h1 id="registrar-title">Registrar envío</h1>
-      <p className="required-note">Los campos con * son obligatorios.</p>
-      <form ref={formRef} onSubmit={handleSubmit} className="registrar-form" aria-labelledby="registrar-title" method="post">
+      <section className="page-hero" style={{ '--hero-image': "url('/images/service-express.jpg')" } as React.CSSProperties}>
+        <div className="container">
+          <h1 id="registrar-title">Registrar envío</h1>
+          <p>Completa tres bloques cortos y recibe tu código de rastreo al instante.</p>
+        </div>
+      </section>
+      <form ref={formRef} onSubmit={handleSubmit} className="registrar-form card" aria-labelledby="registrar-title" method="post">
+        <p className="required-note">Los campos con * son obligatorios.</p>
         <fieldset>
           <legend>Remitente</legend>
           <div className="field">
@@ -269,13 +281,10 @@ export default function RegistrarEnvio() {
               required
               data-error="recipient-city-error"
               value={form.recipient.city}
-              onChange={(e) => {
-                setRecipient({ city: e.target.value });
-                onCityOrSizeChange(e.target.value, form.package.size);
-              }}
+              onChange={(e) => setRecipient({ city: e.target.value })}
             >
               <option value="">Selecciona una ciudad</option>
-              {CITIES.map((c) => (
+              {cities.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
             </select>
@@ -296,12 +305,10 @@ export default function RegistrarEnvio() {
                     value={s.id}
                     required
                     checked={form.package.size === s.id}
-                    onChange={(e) => {
-                      setPackage({ size: e.target.value });
-                      onCityOrSizeChange(form.recipient.city, e.target.value);
-                    }}
+                    onChange={(e) => setPackage({ size: e.target.value })}
                   />
-                  {s.label}
+                  <span className="size-label">{s.label}</span>
+                  <span className="size-hint">{s.hint}</span>
                 </label>
               ))}
             </div>
@@ -346,8 +353,8 @@ export default function RegistrarEnvio() {
           </div>
         </fieldset>
         <p className="form-error" role="alert">{error}</p>
-        <button type="submit" disabled={loading}>
-          {loading ? 'Registrando…' : 'Registrar envío'}
+        <button type="submit" className="btn btn-primary registrar-submit" disabled={loading}>
+          {loading ? 'Registrando…' : price != null ? `Registrar envío · S/ ${price.toFixed(2)}` : 'Registrar envío'}
         </button>
       </form>
     </main>

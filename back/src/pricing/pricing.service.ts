@@ -1,4 +1,4 @@
-import { Injectable, BadRequestException } from '@nestjs/common';
+import { Injectable, BadRequestException, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { PricingRate } from '../entities/pricing-rate.entity';
@@ -34,6 +34,24 @@ export class PricingService {
       qb.andWhere('p.package_size = :size', { size });
     }
     return qb.getMany();
+  }
+
+  /** Admin view: every rate, active or not. */
+  async listAll(): Promise<PricingRate[]> {
+    return this.pricingRepo.find({ order: { destination: 'ASC', packageSize: 'ASC' } });
+  }
+
+  async updateRate(
+    id: string,
+    patch: { price?: number; active?: boolean },
+  ): Promise<PricingRate> {
+    const rate = await this.pricingRepo.findOne({ where: { id } });
+    if (!rate) {
+      throw new NotFoundException({ code: 'RATE_NOT_FOUND', message: 'Tarifa no encontrada.' });
+    }
+    if (patch.price !== undefined) rate.price = patch.price;
+    if (patch.active !== undefined) rate.active = patch.active;
+    return this.pricingRepo.save(rate);
   }
 
   async getDestinations(): Promise<string[]> {

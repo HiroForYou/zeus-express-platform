@@ -9,7 +9,10 @@ import {
   IsIn,
   Min,
   Max,
+  IsDefined,
+  ValidateNested,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 
 const PACKAGE_SIZES = ['envelope', 'XXS', 'XS', 'S', 'M', 'L'];
@@ -96,13 +99,24 @@ export class PackageDto {
 }
 
 export class CreateShipmentDto {
+  // Without @ValidateNested + @Type the nested objects are neither validated nor whitelisted,
+  // and forbidNonWhitelisted rejects the whole body.
   @ApiProperty({ type: () => SenderDto })
+  @IsDefined()
+  @ValidateNested()
+  @Type(() => SenderDto)
   sender: SenderDto;
 
   @ApiProperty({ type: () => RecipientDto })
+  @IsDefined()
+  @ValidateNested()
+  @Type(() => RecipientDto)
   recipient: RecipientDto;
 
   @ApiProperty({ type: () => PackageDto })
+  @IsDefined()
+  @ValidateNested()
+  @Type(() => PackageDto)
   package: PackageDto;
 }
 

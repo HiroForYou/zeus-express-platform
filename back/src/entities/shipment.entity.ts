@@ -8,6 +8,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { User } from './user.entity';
+import { DATETIME_TYPE } from './column-types';
 
 export const PACKAGE_SIZES = ['envelope', 'XXS', 'XS', 'S', 'M', 'L'] as const;
 export type PackageSize = (typeof PACKAGE_SIZES)[number];
@@ -32,7 +33,7 @@ export class Shipment {
   @Column({ name: 'tracking_code', type: 'varchar', length: 50, unique: true })
   trackingCode: string;
 
-  @Column({ name: 'sender_id', type: 'uuid', nullable: true })
+  @Column({ name: 'sender_id', type: 'varchar', length: 36, nullable: true })
   senderId: string | null;
 
   @ManyToOne(() => User, { nullable: true })
@@ -96,7 +97,7 @@ export class Shipment {
   @Column({ name: 'payment_reference', type: 'varchar', length: 100, nullable: true })
   paymentReference: string | null;
 
-  @Column({ name: 'payment_date', type: 'timestamp', nullable: true })
+  @Column({ name: 'payment_date', type: DATETIME_TYPE, nullable: true })
   paymentDate: Date | null;
 
   @CreateDateColumn({ name: 'created_at' })
@@ -105,6 +106,6 @@ export class Shipment {
   @UpdateDateColumn({ name: 'updated_at' })
   updatedAt: Date;
 
-  @Column({ name: 'delivered_at', type: 'timestamp', nullable: true })
+  @Column({ name: 'delivered_at', type: DATETIME_TYPE, nullable: true })
   deliveredAt: Date | null;
 }

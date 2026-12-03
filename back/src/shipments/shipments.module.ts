@@ -5,6 +5,7 @@ import { TrackingHistory } from '../entities/tracking-history.entity';
 import { PricingModule } from '../pricing/pricing.module';
 import { ShipmentsService } from './shipments.service';
 import { ShipmentsController } from './shipments.controller';
+import { ShipmentsStatsService } from './shipments-stats.service';
 
 @Module({
   imports: [
@@ -12,7 +13,7 @@ import { ShipmentsController } from './shipments.controller';
     PricingModule,
   ],
   controllers: [ShipmentsController],
-  providers: [ShipmentsService],
-  exports: [ShipmentsService],
+  providers: [ShipmentsService, ShipmentsStatsService],
+  exports: [ShipmentsService, ShipmentsStatsService],
 })
 export class ShipmentsModule {}

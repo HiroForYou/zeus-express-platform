@@ -6,6 +6,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { User } from '../entities/user.entity';
 import { RefreshToken } from '../entities/refresh-token.entity';
 import { ShipmentsModule } from '../shipments/shipments.module';
+import { PricingModule } from '../pricing/pricing.module';
 import { AuthService } from './auth.service';
 import { AuthController } from './auth.controller';
 import { AdminController } from './admin.controller';
@@ -24,6 +25,7 @@ import { JwtStrategy } from './jwt.strategy';
       }),
     }),
     ShipmentsModule,
+    PricingModule,
   ],
   controllers: [AuthController, AdminController],
   providers: [AuthService, JwtStrategy],

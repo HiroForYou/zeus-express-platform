@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api, ApiError, LoginResponse } from '../api/client';
+import { Link } from 'react-router-dom';
+import { adminSession, api, ApiError, errorMessage, LoginResponse } from '../api/client';
 import './AdminLogin.css';
 
 export default function AdminLogin() {
@@ -10,22 +11,27 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Already signed in: go straight to the panel (it clears an expired token by itself).
+  useEffect(() => {
+    if (adminSession.get()) navigate('/admin/resumen', { replace: true });
+  }, [navigate]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     setLoading(true);
     try {
-      const res = await api<LoginResponse>('/api/admin/login', {
+      const res = await api<LoginResponse>('/api/admin/auth/login', {
         method: 'POST',
         body: JSON.stringify({ email, password }),
       });
-      localStorage.setItem('zeus_admin_token', res.access_token);
-      navigate('/admin/envios', { replace: true });
+      adminSession.set(res.data.accessToken);
+      navigate('/admin/resumen', { replace: true });
     } catch (err) {
       if (err instanceof ApiError && (err.status === 401 || err.status === 400)) {
         setError('El email o la contraseña no son correctos.');
       } else {
-        setError('No se pudo conectar con el servidor. Inténtalo de nuevo.');
+        setError(errorMessage(err, 'No se pudo iniciar sesión. Inténtalo de nuevo.'));
       }
     } finally {
       setLoading(false);
@@ -34,8 +40,10 @@ export default function AdminLogin() {
 
   return (
     <main className="admin-login-page">
-      <h1 id="admin-login-title">Admin Zeus Express</h1>
       <form onSubmit={handleSubmit} className="admin-login-form" aria-labelledby="admin-login-title" method="post">
+        <span className="brand-mark" aria-hidden="true">ZE</span>
+        <h1 id="admin-login-title">Admin Zeus Express</h1>
+        <p className="admin-login-sub">Ingresa con tu cuenta de administrador.</p>
         <label htmlFor="admin-email">Email</label>
         <input
           id="admin-email"
@@ -60,9 +68,10 @@ export default function AdminLogin() {
           onChange={(e) => setPassword(e.target.value)}
         />
         <p className="admin-login-error" role="alert">{error}</p>
-        <button type="submit" disabled={loading}>
+        <button type="submit" className="btn btn-primary" disabled={loading}>
           {loading ? 'Entrando…' : 'Entrar'}
         </button>
+        <Link to="/" className="admin-login-back">← Volver al sitio</Link>
       </form>
     </main>
   );

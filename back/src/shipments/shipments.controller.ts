@@ -1,5 +1,6 @@
 import { Controller, Post, Get, Body, Param } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { ShipmentsService } from './shipments.service';
 import { CreateShipmentDto } from './dto/create-shipment.dto';
 
@@ -8,6 +9,8 @@ import { CreateShipmentDto } from './dto/create-shipment.dto';
 export class ShipmentsController {
   constructor(private readonly shipmentsService: ShipmentsService) { }
 
+  // Public write endpoint: 10 shipments per minute per IP.
+  @Throttle({ default: { limit: Number(process.env.THROTTLE_CREATE_LIMIT ?? 10), ttl: 60_000 } })
   @Post('create')
   @ApiOperation({ summary: 'Registrar un nuevo envío' })
   @ApiResponse({ status: 201, description: 'Envío creado exitosamente.' })
@@ -21,6 +24,8 @@ export class ShipmentsController {
     };
   }
 
+  // Codes are sequential, so slow down enumeration.
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
   @Get('track/:tracking_code')
   @ApiOperation({ summary: 'Rastrear un envío por código de seguimiento' })
   @ApiParam({ name: 'tracking_code', description: 'Código de seguimiento del envío' })

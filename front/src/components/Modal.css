@@ -1,0 +1,95 @@
+.modal {
+  margin: auto;
+  border: none;
+  border-radius: var(--radius-lg);
+  padding: 0;
+  width: min(480px, calc(100% - 2rem));
+  max-height: calc(100dvh - 2rem);
+  box-shadow: var(--shadow-lg);
+  color: var(--gray-800);
+}
+
+/* Scrolling over the backdrop or inside the dialog must not scroll the page behind. */
+.modal:modal {
+  overscroll-behavior: contain;
+}
+
+.modal::backdrop {
+  background: rgb(20 20 24 / 0.55);
+  backdrop-filter: blur(2px);
+  overscroll-behavior: contain;
+}
+
+.modal[open] {
+  animation: page-enter 0.25s var(--ease) both;
+}
+
+.modal-body {
+  padding: 1.5rem;
+}
+
+.modal-title {
+  margin-bottom: 1rem;
+  font-size: 1.15rem;
+}
+
+.modal label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.modal input,
+.modal select,
+.modal textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 1rem;
+  border: 1.5px solid var(--gray-400);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+}
+
+.modal :is(input, select, textarea):focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgb(232 90 28 / 0.25);
+}
+
+.modal .field-hint {
+  margin: -0.75rem 0 1rem;
+}
+
+.modal-error {
+  margin-bottom: 0.5rem;
+  color: var(--error);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.modal-error:empty {
+  display: none;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: 0.5rem;
+}
+
+.modal-actions .btn {
+  min-height: 42px;
+  padding-block: 0.4rem;
+}
+
+.btn-danger {
+  background: var(--error);
+  color: var(--white);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: #8f1d17;
+}

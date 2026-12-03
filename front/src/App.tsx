@@ -1,22 +1,42 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Layout from './components/Layout';
 import Landing from './Landing';
-import RegistrarEnvio from './pages/RegistrarEnvio';
-import Rastrear from './pages/Rastrear';
-import Tarifas from './pages/Tarifas';
-import AdminLogin from './pages/AdminLogin';
-import AdminEnvios from './pages/AdminEnvios';
+
+// Inner pages load on demand so the landing stays light.
+const RegistrarEnvio = lazy(() => import('./pages/RegistrarEnvio'));
+const Rastrear = lazy(() => import('./pages/Rastrear'));
+const Tarifas = lazy(() => import('./pages/Tarifas'));
+const AdminLogin = lazy(() => import('./pages/AdminLogin'));
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout'));
+const AdminResumen = lazy(() => import('./pages/admin/AdminResumen'));
+const AdminEnvios = lazy(() => import('./pages/AdminEnvios'));
+const AdminEnvioDetalle = lazy(() => import('./pages/admin/AdminEnvioDetalle'));
+const AdminTarifas = lazy(() => import('./pages/admin/AdminTarifas'));
+const NotFound = lazy(() => import('./pages/NotFound'));
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Landing />} />
-        <Route path="/registrar" element={<RegistrarEnvio />} />
-        <Route path="/rastrear" element={<Rastrear />} />
-        <Route path="/tarifas" element={<Tarifas />} />
-        <Route path="/admin" element={<AdminLogin />} />
-        <Route path="/admin/envios" element={<AdminEnvios />} />
-      </Routes>
+      <Suspense fallback={<p role="status" className="visually-hidden">Cargando…</p>}>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route path="/" element={<Landing />} />
+            <Route path="/registrar" element={<RegistrarEnvio />} />
+            <Route path="/rastrear" element={<Rastrear />} />
+            <Route path="/tarifas" element={<Tarifas />} />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+          {/* Admin has its own chrome, without the public header/footer. */}
+          <Route path="/admin" element={<AdminLogin />} />
+          <Route element={<AdminLayout />}>
+            <Route path="/admin/resumen" element={<AdminResumen />} />
+            <Route path="/admin/envios" element={<AdminEnvios />} />
+            <Route path="/admin/envios/:id" element={<AdminEnvioDetalle />} />
+            <Route path="/admin/tarifas" element={<AdminTarifas />} />
+          </Route>
+        </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 }
