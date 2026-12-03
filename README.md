@@ -4,13 +4,22 @@ Stack: **Vite + React + TypeScript** (front) y **Hono + Cloudflare Workers + D1*
 
 Producción: https://zeus-express.christiansanchezsaune.workers.dev
 
+![Landing](docs/screenshots/landing.webp)
+
+| Rastreo con historial | Tarifas por destino y tamaño |
+|---|---|
+| ![Rastrear](docs/screenshots/rastrear.webp) | ![Tarifas](docs/screenshots/tarifas.webp) |
+| **Registrar envío** | **Acceso administrador** |
+| ![Registrar](docs/screenshots/registrar.webp) | ![Admin](docs/screenshots/admin-login.webp) |
+
+<p align="center"><img src="docs/screenshots/mobile.webp" alt="Landing en móvil (375 px)" width="280"></p>
+
 ## Estructura
 
 - `front/` — Frontend (Vite + React + TS). Rutas: `/`, `/registrar`, `/rastrear`, `/tarifas`, `/admin`, `/admin/resumen`, `/admin/envios`, `/admin/envios/:id`, `/admin/tarifas`.
 - `worker/` — API en Cloudflare Workers (Hono + D1). Migraciones en `worker/migrations`, datos iniciales en `worker/seed/seed.sql`.
 - `docs/` — Documentación funcional (etapa inicial y resto de etapas).
 - `.github/workflows/deploy.yml` — CI (tests en cada PR) y despliegue automático al hacer push a `main`.
-- `DEPLOYMENT.md` — despliegue gratuito en Cloudflare. `MIGRATION_PLAN.md` — inventario y decisiones de la migración desde NestJS.
 
 ## Cómo correr en local
 
@@ -35,6 +44,30 @@ pnpm typecheck
 pnpm test        # 102 pruebas en el runtime de Workers con D1 local (requiere front/dist)
 pnpm smoke       # recorrido completo contra una API en marcha (BASE_URL, QA_ADMIN_EMAIL, QA_ADMIN_PASSWORD); crea envíos reales
 ```
+
+## Despliegue
+
+Plan gratuito de Cloudflare: un Worker con Static Assets y una base D1.
+
+**Automático.** Cada push a `main` que toque `front/` o `worker/` corre typecheck y tests y, si pasan, aplica las migraciones D1 pendientes y despliega. Los pull requests solo corren las pruebas. Necesita dos secretos en GitHub (Settings → Secrets and variables → Actions):
+
+| Secreto | Valor |
+|---------|-------|
+| `CLOUDFLARE_API_TOKEN` | Token "Edit Cloudflare Workers" con el permiso adicional D1:Edit |
+| `CLOUDFLARE_ACCOUNT_ID` | Id de la cuenta de Cloudflare |
+
+**Primera vez (manual, dentro de `worker/`):**
+
+```bash
+npx wrangler login
+npx wrangler d1 create zeus-db          # copia el database_id en wrangler.jsonc
+pnpm db:migrate:remote && pnpm db:seed:remote
+node -e "process.stdout.write(require('crypto').randomBytes(48).toString('base64url'))" | npx wrangler secret put JWT_SECRET
+ADMIN_EMAIL=tu@correo.pe ADMIN_PASSWORD='clave-de-12+' pnpm admin:remote
+pnpm run deploy
+```
+
+`JWT_SECRET` vive solo en Cloudflare. Sin un valor de al menos 32 caracteres, la API responde 500 a propósito.
 
 ## API
 
