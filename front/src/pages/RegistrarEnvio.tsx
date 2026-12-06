@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   api,
+  ApiError,
   errorMessage,
   CreateShipmentBody,
   CreateShipmentResponse,
@@ -20,7 +21,7 @@ const SIZES = SIZE_OPTIONS.map((s) => ({
   hint: s.hint,
 }));
 
-// Same limits as the backend (pricing.service.ts). null = no weight limit (documents).
+// Same limits as the API (worker/src/domain/constants.ts). null = no weight limit (documents).
 const WEIGHT_LIMITS: Record<string, number | null> = {
   envelope: null,
   XXS: 0.25,
@@ -29,6 +30,45 @@ const WEIGHT_LIMITS: Record<string, number | null> = {
   M: 5,
   L: 10,
 };
+
+// Same length limits as the API (worker/src/schemas.ts). Keep them in sync.
+const LIMITS = {
+  senderName: { min: 3, max: 100 },
+  address: { min: 10, max: 200 },
+  recipientName: { min: 3, max: 255 },
+  description: { max: 500 },
+} as const;
+// type="email" accepts "luz@gmail"; the API requires a domain with an extension.
+const EMAIL_PATTERN = '[^@\\s]+@[^@\\s]+\\.[A-Za-z]{2,}';
+
+/**
+ * Maps the API validation details ("sender.address must be longer than…") to the form
+ * field and a message in plain Spanish. Unknown details fall back to the generic text.
+ */
+const API_FIELD_ERRORS: Array<{ match: RegExp; field: string; message: string }> = [
+  { match: /^sender\.(name |Nombre)/, field: 'sender-name', message: `El nombre del remitente debe tener entre ${LIMITS.senderName.min} y ${LIMITS.senderName.max} caracteres.` },
+  { match: /^sender\.(dni |DNI)/, field: 'sender-dni', message: 'El DNI debe tener 8 dígitos.' },
+  { match: /^sender\.(phone |Celular)/, field: 'sender-phone', message: 'El celular del remitente debe tener 9 dígitos y empezar con 9.' },
+  { match: /^sender\.email/, field: 'sender-email', message: 'Escribe un email válido, por ejemplo nombre@correo.com.' },
+  { match: /^sender\.address/, field: 'sender-address', message: `La dirección de origen debe tener entre ${LIMITS.address.min} y ${LIMITS.address.max} caracteres.` },
+  { match: /^recipient\.name/, field: 'recipient-name', message: `El nombre del destinatario debe tener entre ${LIMITS.recipientName.min} y ${LIMITS.recipientName.max} caracteres.` },
+  { match: /^recipient\.phone/, field: 'recipient-phone', message: 'El celular del destinatario debe tener 9 dígitos y empezar con 9.' },
+  { match: /^recipient\.(city|Ciudad)/, field: 'recipient-city', message: 'Elige la ciudad de destino.' },
+  { match: /^package\.(weight|Peso)/, field: 'package-weight', message: 'Revisa el peso del paquete.' },
+  { match: /^package\.description/, field: 'package-description', message: `La descripción puede tener hasta ${LIMITS.description.max} caracteres.` },
+];
+
+function describeApiError(err: unknown): { message: string; field?: string } | null {
+  if (!(err instanceof ApiError) || err.status !== 400) return null;
+  const details = (err.body as { error?: { details?: unknown } } | undefined)?.error?.details;
+  if (!Array.isArray(details)) return null;
+  const hits = API_FIELD_ERRORS.filter((f) => details.some((d) => typeof d === 'string' && f.match.test(d)));
+  if (!hits.length) return null;
+  return {
+    message: hits.length === 1 ? hits[0].message : `Revisa estos datos: ${hits.map((h) => h.message).join(' ')}`,
+    field: hits[0].field,
+  };
+}
 
 const EMPTY_FORM: CreateShipmentBody = {
   sender: { name: '', dni: '', phone: '', email: '', address: '' },
@@ -107,7 +147,13 @@ export default function RegistrarEnvio() {
       });
       setResult(res.data);
     } catch (err) {
-      setError(errorMessage(err, 'No se pudo registrar el envío. Revisa los datos e inténtalo de nuevo.'));
+      const fieldError = describeApiError(err);
+      if (fieldError) {
+        setError(fieldError.message);
+        if (fieldError.field) document.getElementById(fieldError.field)?.focus();
+      } else {
+        setError(errorMessage(err, 'No se pudo registrar el envío. Revisa los datos e inténtalo de nuevo.'));
+      }
     } finally {
       setLoading(false);
     }
@@ -166,11 +212,13 @@ export default function RegistrarEnvio() {
               name="sender-name"
               autoComplete="name"
               required
+              minLength={LIMITS.senderName.min}
+              maxLength={LIMITS.senderName.max}
               data-error="sender-name-error"
               value={form.sender.name}
               onChange={(e) => setSender({ name: e.target.value })}
             />
-            <p id="sender-name-error" className="field-error">Escribe el nombre del remitente.</p>
+            <p id="sender-name-error" className="field-error">Escribe el nombre del remitente (al menos {LIMITS.senderName.min} letras).</p>
           </div>
           <div className="field">
             <label htmlFor="sender-dni">DNI <span aria-hidden="true">*</span></label>
@@ -218,6 +266,8 @@ export default function RegistrarEnvio() {
               autoComplete="email"
               spellCheck={false}
               required
+              pattern={EMAIL_PATTERN}
+              maxLength={254}
               data-error="sender-email-error"
               value={form.sender.email}
               onChange={(e) => setSender({ email: e.target.value })}
@@ -231,11 +281,15 @@ export default function RegistrarEnvio() {
               name="sender-address"
               autoComplete="street-address"
               required
+              minLength={LIMITS.address.min}
+              maxLength={LIMITS.address.max}
+              aria-describedby="sender-address-hint"
               data-error="sender-address-error"
               value={form.sender.address}
               onChange={(e) => setSender({ address: e.target.value })}
             />
-            <p id="sender-address-error" className="field-error">Escribe la dirección desde donde se envía.</p>
+            <p id="sender-address-hint" className="field-hint">Calle y número, al menos {LIMITS.address.min} caracteres.</p>
+            <p id="sender-address-error" className="field-error">Escribe la dirección completa desde donde se envía (al menos {LIMITS.address.min} caracteres).</p>
           </div>
         </fieldset>
 
@@ -248,11 +302,13 @@ export default function RegistrarEnvio() {
               name="recipient-name"
               autoComplete="off"
               required
+              minLength={LIMITS.recipientName.min}
+              maxLength={LIMITS.recipientName.max}
               data-error="recipient-name-error"
               value={form.recipient.name}
               onChange={(e) => setRecipient({ name: e.target.value })}
             />
-            <p id="recipient-name-error" className="field-error">Escribe el nombre del destinatario.</p>
+            <p id="recipient-name-error" className="field-error">Escribe el nombre del destinatario (al menos {LIMITS.recipientName.min} letras).</p>
           </div>
           <div className="field">
             <label htmlFor="recipient-phone">Celular <span aria-hidden="true">*</span></label>
@@ -347,6 +403,7 @@ export default function RegistrarEnvio() {
               id="package-description"
               name="package-description"
               autoComplete="off"
+              maxLength={LIMITS.description.max}
               value={form.package.description ?? ''}
               onChange={(e) => setPackage({ description: e.target.value })}
             />
