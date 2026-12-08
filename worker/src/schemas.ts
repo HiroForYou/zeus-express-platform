@@ -3,7 +3,7 @@
  * including their custom messages.
  */
 import { v, type Schema } from './lib/validation';
-import { PACKAGE_SIZES, PAYMENT_STATUSES, SHIPMENT_STATUSES, CITIES } from './domain/constants';
+import { PACKAGE_SIZES, PAYMENT_STATUSES, SHIPMENT_KINDS, SHIPMENT_STATUSES, CITIES } from './domain/constants';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ADMIN_STATUSES = ['in_transit', 'arrived', 'delivered'] as const;
@@ -13,7 +13,8 @@ const ADMIN_STATUSES = ['in_transit', 'arrived', 'delivered'] as const;
 export interface CreateShipmentInput {
   sender: { name: string; dni: string; phone: string; email: string; address: string };
   recipient: { name: string; phone: string; city: string };
-  package: { size: string; weight: number; description?: string };
+  /** kind defaults to 'paquete' so clients that predate it keep working. */
+  package: { size: string; weight: number; description?: string; kind?: string };
 }
 
 export const createShipmentSchema: Schema = {
@@ -43,6 +44,7 @@ export const createShipmentSchema: Schema = {
       size: { checks: [v.isString(), v.isIn(PACKAGE_SIZES)] },
       weight: { checks: [v.isNumber(), v.min(0.01, 'Peso debe ser mayor a 0'), v.max(10, 'Peso máximo 10 kg')] },
       description: { optional: true, checks: [v.isString(), v.maxLength(500)] },
+      kind: { optional: true, checks: [v.isString(), v.isIn(SHIPMENT_KINDS, 'Tipo de envío no válido')] },
     },
   },
 };

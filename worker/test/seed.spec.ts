@@ -54,9 +54,12 @@ describe('migrations', () => {
   });
 });
 
+// 36 rates from the seed (6 MVP destinations) + 96 from migration 0003 (16 new destinations).
+const RATES = 132;
+
 describe('seed', () => {
   it('imports the MVP data from back/data/zeus.sqlite', async () => {
-    expect(await count('pricing_rates')).toBe(36);
+    expect(await count('pricing_rates')).toBe(RATES);
     expect(await count('shipments')).toBe(81);
     expect(await count('tracking_history')).toBe(243);
   });
@@ -77,7 +80,7 @@ describe('seed', () => {
     await env.DB.prepare(`UPDATE pricing_rates SET price = 99 WHERE destination = 'Tarapoto' AND package_size = 'L'`).run();
     await runSeed();
     await runSeed();
-    expect(await count('pricing_rates')).toBe(36);
+    expect(await count('pricing_rates')).toBe(RATES);
     expect(await count('shipments')).toBe(81);
     expect(await count('tracking_history')).toBe(243);
     const price = await env.DB.prepare(`SELECT price FROM pricing_rates WHERE destination = 'Tarapoto' AND package_size = 'L'`).first<number>('price');

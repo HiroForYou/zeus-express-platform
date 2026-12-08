@@ -57,6 +57,7 @@ export async function create(db: D1Database, dto: CreateShipmentInput): Promise<
           packageSize: dto.package.size,
           packageWeight: dto.package.weight,
           packageDescription: dto.package.description ?? null,
+          shipmentKind: dto.package.kind ?? 'paquete',
           price,
         },
         { status: 'registered', location: 'Lima - Almacén Central', notes: 'Envío registrado' },

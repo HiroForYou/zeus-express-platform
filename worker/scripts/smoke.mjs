@@ -208,7 +208,7 @@ check('masivo sin ids -> 400', r.status === 400);
 
 // ── Tarifas ────────────────────────────────────────────────────────────────
 r = await call('GET', '/admin/pricing');
-check('tarifas admin: 36', r.status === 200 && r.body.data.length === 36, String(r.body?.data?.length));
+check('tarifas admin: 132', r.status === 200 && r.body.data.length === 132, String(r.body?.data?.length));
 const rate = r.body.data.find((x) => x.destination === 'Pichari' && x.size === 'M');
 r = await call('PATCH', `/admin/pricing/${rate.id}`, { price: 18.5 });
 check('cambiar precio', r.status === 200 && r.body.data.price === 18.5, JSON.stringify(r.body));

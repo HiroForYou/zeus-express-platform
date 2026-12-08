@@ -92,9 +92,9 @@ describe('GET /api/admin/shipments/export', () => {
     expect(r.headers.get('content-disposition')).toMatch(/^attachment; filename="envios-\d{4}-\d{2}-\d{2}\.csv"$/);
     expect(r.text.charCodeAt(0)).toBe(0xfeff);
     const lines = r.text.slice(1).split('\r\n');
-    expect(lines[0]).toBe('Código,Fecha (Lima),Remitente,DNI remitente,Celular remitente,Destinatario,Celular destinatario,Destino,Tamaño,Peso (kg),Precio (S/),Estado,Pago');
+    expect(lines[0]).toBe('Código,Fecha (Lima),Remitente,DNI remitente,Celular remitente,Destinatario,Celular destinatario,Destino,Tipo,Tamaño,Peso (kg),Precio (S/),Estado,Pago');
     expect(lines.length).toBeGreaterThan(5);
-    expect(lines.slice(1).every((l) => l.split(',')[11] === 'delivered')).toBe(true);
+    expect(lines.slice(1).every((l) => l.split(',')[12] === 'delivered')).toBe(true); // "Estado" column
   });
 });
 
@@ -244,10 +244,10 @@ describe('GET /api/admin/dashboard', () => {
 });
 
 describe('admin pricing', () => {
-  it('lists all 36 rates and updates price/active', async () => {
+  it('lists all 132 rates and updates price/active', async () => {
     let r = await get('/api/admin/pricing');
     expect(r.status).toBe(200);
-    expect(r.body.data).toHaveLength(36);
+    expect(r.body.data).toHaveLength(132); // 22 destinations x 6 sizes
     const rate = r.body.data.find((x: any) => x.destination === 'Pichari' && x.size === 'M');
     expect(rate).toMatchObject({ price: 16, active: true });
 

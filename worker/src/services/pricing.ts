@@ -1,6 +1,6 @@
 /** Pricing rules. Port of back/src/pricing/pricing.service.ts. */
 import * as repo from '../db/pricing';
-import { WEIGHT_LIMITS } from '../domain/constants';
+import { DESTINATION_BY_NAME, WEIGHT_LIMITS } from '../domain/constants';
 import { badRequest, notFound } from '../lib/errors';
 import { fromDb } from '../lib/time';
 import type { CalculatePriceInput, UpdateRateInput } from '../schemas';
@@ -16,7 +16,16 @@ export async function getRatesByDestination(db: D1Database, destination?: string
       weightLimit: WEIGHT_LIMITS[r.package_size] ?? null,
     });
   }
-  return [...byDest.entries()].map(([destination, rates]) => ({ destination, rates }));
+  return [...byDest.entries()].map(([destination, rates]) => {
+    const place = DESTINATION_BY_NAME.get(destination);
+    return {
+      destination,
+      department: place?.department ?? null,
+      province: place?.province ?? null,
+      district: place?.district ?? null,
+      rates,
+    };
+  });
 }
 
 export const getDestinations = (db: D1Database) => repo.destinations(db);

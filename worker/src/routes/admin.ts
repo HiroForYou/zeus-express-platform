@@ -60,12 +60,12 @@ adminRoutes.get('/shipments/export', ...guarded('admin.export'), async (c) => {
   const csv = toCsv(
     [
       'Código', 'Fecha (Lima)', 'Remitente', 'DNI remitente', 'Celular remitente',
-      'Destinatario', 'Celular destinatario', 'Destino', 'Tamaño', 'Peso (kg)',
+      'Destinatario', 'Celular destinatario', 'Destino', 'Tipo', 'Tamaño', 'Peso (kg)',
       'Precio (S/)', 'Estado', 'Pago',
     ],
     rows.map((s) => [
       s.tracking_code, limaDateKey(fromDb(s.created_at)), s.sender_name, s.sender_dni, s.sender_phone,
-      s.recipient_name, s.recipient_phone, s.destination_city, s.package_size,
+      s.recipient_name, s.recipient_phone, s.destination_city, s.shipment_kind, s.package_size,
       Number(s.package_weight), Number(s.price).toFixed(2), s.status, s.payment_status,
     ]),
   );
@@ -103,6 +103,7 @@ adminRoutes.get('/shipments/:id', ...guarded('admin.detail'), uuidParam, async (
       recipient_phone: s.recipient_phone,
       destination_address: s.destination_address,
       package_description: s.package_description,
+      shipment_kind: s.shipment_kind,
       weight_limit: WEIGHT_LIMITS[s.package_size] ?? null,
       current_location: s.current_location,
       eta_date: dateOnly(s.eta_date),

@@ -21,6 +21,7 @@ export interface ShipmentRow {
   package_size: string;
   package_weight: number;
   package_description: string | null;
+  shipment_kind: string; // 'paquete' | 'encomienda'
   price: number;
   status: string;
   current_location: string | null;
@@ -110,6 +111,7 @@ export interface NewShipment {
   packageSize: string;
   packageWeight: number;
   packageDescription: string | null;
+  shipmentKind: string;
   price: number;
 }
 
@@ -128,13 +130,13 @@ export async function insertShipment(
         `INSERT INTO shipments (
            id, tracking_code, sender_name, sender_dni, sender_phone, sender_email, origin_address,
            recipient_name, recipient_phone, destination_city, package_size, package_weight,
-           package_description, price, status, payment_status, payment_method, created_at, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'registered', 'cod', 'cash_on_delivery', ?, ?)`,
+           package_description, shipment_kind, price, status, payment_status, payment_method, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'registered', 'cod', 'cash_on_delivery', ?, ?)`,
       )
       .bind(
         id, s.trackingCode, s.senderName, s.senderDni, s.senderPhone, s.senderEmail, s.originAddress,
         s.recipientName, s.recipientPhone, s.destinationCity, s.packageSize, s.packageWeight,
-        s.packageDescription, s.price, ts, ts,
+        s.packageDescription, s.shipmentKind, s.price, ts, ts,
       ),
     insertHistory(db, { ...history, shipmentId: id }, now),
   ]);

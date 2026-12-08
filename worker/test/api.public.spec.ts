@@ -1,5 +1,6 @@
 // Public endpoints. Mirrors the "Público" block of back/scripts/smoke.mjs plus edge cases.
 import { beforeAll, describe, expect, it } from 'vitest';
+import { env } from 'cloudflare:workers';
 import { call, createShipment, prepareDb, validShipment } from './helpers';
 
 beforeAll(prepareDb);
@@ -32,11 +33,31 @@ describe('pricing', () => {
     const r = await call('GET', '/api/pricing');
     expect(r.status).toBe(200);
     expect(r.body.success).toBe(true);
-    expect(r.body.data).toHaveLength(6);
+    expect(r.body.data).toHaveLength(22);
     const tarapoto = r.body.data.find((d: any) => d.destination === 'Tarapoto');
     expect(tarapoto.rates).toHaveLength(6);
     expect(tarapoto.rates.find((x: any) => x.size === 'M')).toEqual({ size: 'M', price: 17, weightLimit: 5 });
     expect(tarapoto.rates.find((x: any) => x.size === 'envelope').weightLimit).toBeNull();
+  });
+
+  it('includes department, province and district of each destination', async () => {
+    const r = await call('GET', '/api/pricing');
+    const byName = (n: string) => r.body.data.find((d: any) => d.destination === n);
+    expect(byName('Tingo María')).toMatchObject({ department: 'Huánuco', province: 'Leoncio Prado', district: 'Rupa-Rupa' });
+    // A town inside another district keeps its own name and shows the official district.
+    expect(byName('Mantaro')).toMatchObject({ department: 'Cusco', province: 'La Convención', district: 'Pichari' });
+    expect(r.body.data.every((d: any) => d.department && d.province && d.district)).toBe(true);
+  });
+
+  it('prices the new Huánuco - Ucayali and VRAEM destinations', async () => {
+    const r = await call('GET', '/api/pricing');
+    const price = (n: string, size: string) =>
+      r.body.data.find((d: any) => d.destination === n).rates.find((x: any) => x.size === size).price;
+    expect(price('Huánuco', 'M')).toBe(14);
+    expect(price('Aguaytía', 'L')).toBe(18);
+    expect(price('Kimbiri', 'M')).toBe(16);
+    expect(price('Canayre', 'L')).toBe(22);
+    expect(price('Canayre', 'S')).toBe(12);
   });
 
   it('filters by destination', async () => {
@@ -47,7 +68,11 @@ describe('pricing', () => {
   it('lists destinations alphabetically', async () => {
     const r = await call('GET', '/api/pricing/destinations');
     expect(r.status).toBe(200);
-    expect(r.body.data).toEqual(['Ayacucho', 'Cajamarca', 'Pichari', 'Pucallpa', 'San Francisco', 'Tarapoto']);
+    expect(r.body.data).toEqual([
+      'Aguaytía', 'Ayacucho', 'Cajamarca', 'Canayre', 'Curimaná', 'Huanta', 'Huánuco', 'Kimbiri', 'Llochegua',
+      'Mantaro', 'Neshuya', 'Pichari', 'Pucallpa', 'Samugari', 'San Alejandro', 'San Francisco', 'San Miguel',
+      'Santa Rosa', 'Sivia', 'Tambo', 'Tarapoto', 'Tingo María',
+    ]);
   });
 
   it('calculates a price and validates the weight (200, not 201)', async () => {
@@ -90,6 +115,32 @@ describe('POST /api/shipments/create', () => {
     const r = await call('POST', '/api/shipments/create', { body: validShipment('Tarapoto', 'XS', 3) });
     expect(r.status).toBe(400);
     expect(r.body.error).toMatchObject({ code: 'INVALID_PACKAGE_WEIGHT', field: 'package.weight' });
+  });
+
+  it('accepts a new destination', async () => {
+    const r = await call('POST', '/api/shipments/create', { body: validShipment('Tingo María', 'M', 2) });
+    expect(r.status).toBe(201);
+    expect(r.body.data.price).toBe(14);
+  });
+
+  it('stores the shipment kind, paquete by default', async () => {
+    const plain = await call('POST', '/api/shipments/create', { body: validShipment() });
+    const sent = validShipment();
+    (sent.package as any).kind = 'encomienda';
+    const parcel = await call('POST', '/api/shipments/create', { body: sent });
+    expect(parcel.status).toBe(201);
+    const kind = (code: string) =>
+      env.DB.prepare('SELECT shipment_kind FROM shipments WHERE tracking_code = ?').bind(code).first<string>('shipment_kind');
+    expect(await kind(plain.body.data.tracking_code)).toBe('paquete');
+    expect(await kind(parcel.body.data.tracking_code)).toBe('encomienda');
+  });
+
+  it('rejects an unknown shipment kind', async () => {
+    const bad = validShipment();
+    (bad.package as any).kind = 'pallet';
+    const r = await call('POST', '/api/shipments/create', { body: bad });
+    expect(r.status).toBe(400);
+    expect(r.body.error.details).toContain('package.Tipo de envío no válido');
   });
 
   it('rejects an unknown city', async () => {
