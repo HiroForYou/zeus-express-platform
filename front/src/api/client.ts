@@ -125,14 +125,19 @@ export interface PricingResponse {
   success: boolean;
   data: Array<{
     destination: string;
+    department: string | null;
+    province: string | null;
+    district: string | null;
     rates: Array<{ size: string; price: number; weight_limit: number | null }>;
   }>;
 }
 
+export type ShipmentKind = 'paquete' | 'encomienda';
+
 export interface CreateShipmentBody {
   sender: { name: string; dni: string; phone: string; email: string; address: string };
   recipient: { name: string; phone: string; city: string };
-  package: { size: string; weight: number; description?: string };
+  package: { size: string; weight: number; description?: string; kind: ShipmentKind };
 }
 
 export interface CreateShipmentResponse {
@@ -203,6 +208,7 @@ export interface ShipmentDetail extends ShipmentListItem {
   recipient_phone: string;
   destination_address: string | null;
   package_description: string | null;
+  shipment_kind: ShipmentKind;
   weight_limit: number | null;
   current_location: string | null;
   eta_date: string | null;

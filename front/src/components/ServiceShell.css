@@ -1,0 +1,138 @@
+/* Service pages (/cotizar/*, /registrar): same width and structure, so the three forms line up. */
+.service-width {
+  width: min(100% - 2rem, 760px);
+  margin-inline: auto;
+}
+
+/* The photo sits on the right at 150% of the hero's height and fades into the navy base. It is never
+   scaled above its own pixel height (the smallest source is 489px tall; the hero is ~230px), so it
+   stays sharp. Layers: left fade, photo, base colour. */
+.page-hero.service-hero {
+  overflow: hidden;
+  padding-bottom: clamp(2.75rem, 6vw, 3.5rem);
+  background: #0e1b2c;
+}
+
+/* The photo lives in a pseudo-element on the right, faded to transparent on its left side by a mask,
+   so there is never a visible edge. `cover` on this small box only ever scales the photo down. */
+.service-hero::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: min(62%, 720px);
+  background: var(--hero-image) center var(--hero-photo-y, 30%) / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.55) 35%, #000 75%);
+  mask-image: linear-gradient(90deg, transparent 0%, rgb(0 0 0 / 0.55) 35%, #000 75%);
+}
+
+.service-hero > .container {
+  position: relative;
+}
+
+@media (max-width: 760px) {
+  /* Narrow: the photo fills the hero behind the text, dimmed so the title stays readable. */
+  .service-hero::before {
+    inset-inline-start: 0;
+    width: auto;
+    opacity: 0.32;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
+
+/* Vertical position that keeps each photo's faces in view. */
+.service-page[data-lane='agricola'] { --hero-photo-y: 18%; }
+.service-page[data-lane='paqueteria'] { --hero-photo-y: 22%; }
+.service-page[data-lane='general'] { --hero-photo-y: 55%; }
+
+/* Service switcher: overlaps the hero's bottom edge. */
+.service-tabs {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin-top: -1.6rem;
+}
+
+.service-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.5rem 0.6rem;
+  border: 2px solid color-mix(in srgb, var(--lane) 30%, white);
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+  color: var(--lane);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition: background-color 0.18s, color 0.18s, border-color 0.18s, transform 0.18s var(--ease);
+}
+
+.service-tab:hover {
+  transform: translateY(-2px);
+  border-color: var(--lane);
+}
+
+.service-tab[aria-current='page'] {
+  border-color: var(--lane);
+  background: var(--lane);
+  color: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.service-tab-icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+
+/* The form card: the service colour frames it and drives the form accents. */
+/* --lane comes from data-lane on <main> (see index.css). */
+.service-card {
+  margin-top: 1.25rem;
+  padding: clamp(1.1rem, 3vw, 2rem);
+  border: 2px solid color-mix(in srgb, var(--lane) 28%, white);
+  border-top: 5px solid var(--lane);
+  border-radius: var(--radius-lg);
+  background: var(--white);
+  box-shadow: var(--shadow);
+}
+
+.service-card .registrar-form legend {
+  color: var(--lane);
+}
+
+.service-card .registrar-submit {
+  background: var(--lane);
+  box-shadow: none;
+}
+
+.service-card .registrar-submit:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--lane) 82%, black);
+}
+
+.service-card .registrar-confirm {
+  width: 100%;
+  margin: 0;
+}
+
+@media (max-width: 520px) {
+  .service-tab {
+    flex-direction: column;
+    gap: 0.2rem;
+    padding-block: 0.45rem;
+    font-size: 0.82rem;
+  }
+
+  .service-card {
+    padding: 1rem 0.85rem;
+  }
+}

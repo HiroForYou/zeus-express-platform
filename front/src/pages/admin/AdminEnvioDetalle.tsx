@@ -10,6 +10,30 @@ import './AdminEnvioDetalle.css';
 
 type Dialog = 'status' | 'payment' | 'cancel' | 'note' | null;
 
+// API validation details ("location must be shorter than…") -> dialog field id and plain Spanish help.
+const API_FIELD_ERRORS: Array<{ match: RegExp; dialog: Dialog; field: string; message: string }> = [
+  { match: /^status\b/, dialog: 'status', field: 'm-status', message: 'Elige un estado válido.' },
+  { match: /^location\b/, dialog: 'status', field: 'm-loc', message: 'La ubicación puede tener hasta 255 caracteres.' },
+  { match: /^eta_date\b/, dialog: 'status', field: 'm-eta', message: 'Elige una fecha válida.' },
+  { match: /^notes\b/, dialog: 'status', field: 'm-notes', message: 'La nota puede tener hasta 500 caracteres.' },
+  { match: /^payment_status\b/, dialog: 'payment', field: 'm-pay', message: 'Elige un estado de pago válido.' },
+  { match: /^notes\b/, dialog: 'payment', field: 'm-pnotes', message: 'Revisa la nota (máximo 300 caracteres).' },
+  { match: /^reason\b/, dialog: 'cancel', field: 'm-reason', message: 'Escribe el motivo (al menos 5 caracteres).' },
+  { match: /^note\b/, dialog: 'note', field: 'm-note', message: 'La nota debe tener entre 3 y 500 caracteres.' },
+];
+
+/** Field id -> help text for the open dialog. Empty when the error is not a mapped 400. */
+function describeApiError(err: unknown, dialog: Dialog): Record<string, string> {
+  if (!(err instanceof ApiError) || err.status !== 400) return {};
+  const details = (err.body as { error?: { details?: unknown } } | undefined)?.error?.details;
+  if (!Array.isArray(details)) return {};
+  return Object.fromEntries(
+    API_FIELD_ERRORS.filter(
+      (f) => f.dialog === dialog && details.some((d) => typeof d === 'string' && f.match.test(d)),
+    ).map((f) => [f.field, f.message]),
+  );
+}
+
 const money = (n: number) => `S/ ${n.toFixed(2)}`;
 const dateTime = new Intl.DateTimeFormat('es-PE', { dateStyle: 'medium', timeStyle: 'short' });
 const dateOnly = new Intl.DateTimeFormat('es-PE', { dateStyle: 'long', timeZone: 'UTC' });
@@ -31,6 +55,18 @@ export default function AdminEnvioDetalle() {
   const [dialog, setDialog] = useState<Dialog>(null);
   const [busy, setBusy] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  // Fields the API rejected (id -> help text). Each one clears when edited.
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const clearField = (id: string) =>
+    setFieldErrors((prev) => {
+      if (!(id in prev)) return prev;
+      const next = { ...prev };
+      delete next[id];
+      return next;
+    });
+  const apiInvalid = (id: string) => (fieldErrors[id] ? 'api-invalid' : undefined);
+  const apiError = (id: string) =>
+    fieldErrors[id] ? <p className="field-error field-error-server">{fieldErrors[id]}</p> : null;
 
   // Dialog fields. Each dialog renders only its own.
   const [status, setStatus] = useState('');
@@ -56,6 +92,7 @@ export default function AdminEnvioDetalle() {
   const open = (d: Exclude<Dialog, null>) => {
     if (!s) return;
     setFormError(null);
+    setFieldErrors({});
     setLocation('');
     setEta('');
     setText('');
@@ -69,6 +106,7 @@ export default function AdminEnvioDetalle() {
     if (!s || !dialog) return;
     setBusy(true);
     setFormError(null);
+    setFieldErrors({});
     const base = `/api/admin/shipments/${s.id}`;
     try {
       if (dialog === 'status') {
@@ -93,7 +131,19 @@ export default function AdminEnvioDetalle() {
       setDialog(null);
       load();
     } catch (err) {
-      setFormError(errorMessage(err, 'No se pudo guardar el cambio.'));
+      const fields = describeApiError(err, dialog);
+      const ids = Object.keys(fields);
+      if (ids.length) {
+        setFieldErrors(fields);
+        setFormError(
+          ids.length === 1
+            ? 'Hay un dato inválido. Corrígelo en la casilla marcada en rojo.'
+            : `Hay ${ids.length} datos inválidos. Corrígelos en las casillas marcadas en rojo.`,
+        );
+        window.setTimeout(() => document.getElementById(ids[0])?.focus(), 0);
+      } else {
+        setFormError(errorMessage(err, 'No se pudo guardar el cambio.'));
+      }
     } finally {
       setBusy(false);
     }
@@ -175,6 +225,7 @@ export default function AdminEnvioDetalle() {
               <Fact label="Ubicación actual">{s.current_location}</Fact>
               <Fact label="Llegada estimada">{s.eta_date ? dateOnly.format(new Date(s.eta_date)) : null}</Fact>
               <Fact label="Entregado">{s.delivered_at ? dateTime.format(new Date(s.delivered_at)) : null}</Fact>
+              <Fact label="Tipo de envío">{s.shipment_kind === 'encomienda' ? 'Encomienda' : 'Paquete'}</Fact>
               <Fact label="Tamaño">{s.package_size === 'envelope' ? 'Sobre' : `Caja ${s.package_size}`}</Fact>
               <Fact label="Peso">{`${s.package_weight} kg${s.weight_limit ? ` (máx. ${s.weight_limit})` : ''}`}</Fact>
               <Fact label="Contenido">{s.package_description}</Fact>
@@ -243,26 +294,32 @@ export default function AdminEnvioDetalle() {
           {dialog === 'status' && (
             <>
               <label htmlFor="m-status">Nuevo estado</label>
-              <select id="m-status" autoFocus value={status} onChange={(e) => setStatus(e.target.value)}>
+              <select id="m-status" autoFocus className={apiInvalid('m-status')} value={status} onChange={(e) => { setStatus(e.target.value); clearField('m-status'); }}>
                 {nextStatuses.map((v) => <option key={v} value={v}>{STATUS_LABELS[v]}</option>)}
               </select>
+              {apiError('m-status')}
               <label htmlFor="m-loc">Ubicación (opcional)</label>
-              <input id="m-loc" autoComplete="off" value={location} onChange={(e) => setLocation(e.target.value)} />
+              <input id="m-loc" autoComplete="off" className={apiInvalid('m-loc')} value={location} onChange={(e) => { setLocation(e.target.value); clearField('m-loc'); }} />
+              {apiError('m-loc')}
               <p className="field-hint">Por ejemplo: Km 450 Carretera Central</p>
               <label htmlFor="m-eta">Fecha estimada de llegada (opcional)</label>
-              <input id="m-eta" type="date" value={eta} onChange={(e) => setEta(e.target.value)} />
+              <input id="m-eta" type="date" className={apiInvalid('m-eta')} value={eta} onChange={(e) => { setEta(e.target.value); clearField('m-eta'); }} />
+              {apiError('m-eta')}
               <label htmlFor="m-notes">Nota visible para el cliente (opcional)</label>
-              <textarea id="m-notes" rows={2} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} />
+              <textarea id="m-notes" rows={2} maxLength={500} className={apiInvalid('m-notes')} value={text} onChange={(e) => { setText(e.target.value); clearField('m-notes'); }} />
+              {apiError('m-notes')}
             </>
           )}
           {dialog === 'payment' && (
             <>
               <label htmlFor="m-pay">Nuevo estado de pago</label>
-              <select id="m-pay" autoFocus value={payment} onChange={(e) => setPayment(e.target.value)}>
+              <select id="m-pay" autoFocus className={apiInvalid('m-pay')} value={payment} onChange={(e) => { setPayment(e.target.value); clearField('m-pay'); }}>
                 {nextPayments.map((v) => <option key={v} value={v}>{PAYMENT_LABELS[v]}</option>)}
               </select>
+              {apiError('m-pay')}
               <label htmlFor="m-pnotes">Nota (opcional)</label>
-              <textarea id="m-pnotes" rows={2} maxLength={300} value={text} onChange={(e) => setText(e.target.value)} />
+              <textarea id="m-pnotes" rows={2} maxLength={300} className={apiInvalid('m-pnotes')} value={text} onChange={(e) => { setText(e.target.value); clearField('m-pnotes'); }} />
+              {apiError('m-pnotes')}
               <p className="field-hint">Queda en el historial como nota interna.</p>
             </>
           )}
@@ -270,13 +327,15 @@ export default function AdminEnvioDetalle() {
             <>
               <p className="modal-lead">Solo se cancelan envíos que aún no salieron. Esta acción no se puede deshacer.</p>
               <label htmlFor="m-reason">Motivo</label>
-              <textarea id="m-reason" autoFocus rows={3} required minLength={5} maxLength={300} value={text} onChange={(e) => setText(e.target.value)} />
+              <textarea id="m-reason" autoFocus rows={3} required minLength={5} maxLength={300} className={apiInvalid('m-reason')} value={text} onChange={(e) => { setText(e.target.value); clearField('m-reason'); }} />
+              {apiError('m-reason')}
             </>
           )}
           {dialog === 'note' && (
             <>
               <label htmlFor="m-note">Nota (solo la ve el equipo)</label>
-              <textarea id="m-note" autoFocus rows={3} required minLength={3} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} />
+              <textarea id="m-note" autoFocus rows={3} required minLength={3} maxLength={500} className={apiInvalid('m-note')} value={text} onChange={(e) => { setText(e.target.value); clearField('m-note'); }} />
+              {apiError('m-note')}
             </>
           )}
           <p className="modal-error" role="alert">{formError}</p>

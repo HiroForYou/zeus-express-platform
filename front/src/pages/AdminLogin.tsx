@@ -10,6 +10,8 @@ export default function AdminLogin() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Rejected credentials: both fields are marked (the API does not say which one is wrong).
+  const [rejected, setRejected] = useState(false);
 
   // Already signed in: go straight to the panel (it clears an expired token by itself).
   useEffect(() => {
@@ -19,6 +21,7 @@ export default function AdminLogin() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setRejected(false);
     setLoading(true);
     try {
       const res = await api<LoginResponse>('/api/admin/auth/login', {
@@ -29,6 +32,7 @@ export default function AdminLogin() {
       navigate('/admin/resumen', { replace: true });
     } catch (err) {
       if (err instanceof ApiError && (err.status === 401 || err.status === 400)) {
+        setRejected(true);
         setError('El email o la contraseña no son correctos.');
       } else {
         setError(errorMessage(err, 'No se pudo iniciar sesión. Inténtalo de nuevo.'));
@@ -41,7 +45,7 @@ export default function AdminLogin() {
   return (
     <main className="admin-login-page">
       <form onSubmit={handleSubmit} className="admin-login-form" aria-labelledby="admin-login-title" method="post">
-        <span className="brand-mark" aria-hidden="true">ZE</span>
+        <img className="brand-icon" src="/favicon.svg" alt="" width="48" height="48" />
         <h1 id="admin-login-title">Admin Zeus Express</h1>
         <p className="admin-login-sub">Ingresa con tu cuenta de administrador.</p>
         <label htmlFor="admin-email">Email</label>
@@ -54,7 +58,12 @@ export default function AdminLogin() {
           enterKeyHint="next"
           required
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          className={rejected ? 'api-invalid' : undefined}
+          aria-invalid={rejected || undefined}
+          onChange={(e) => {
+            setEmail(e.target.value);
+            setRejected(false);
+          }}
         />
         <label htmlFor="admin-password">Contraseña</label>
         <input
@@ -65,7 +74,12 @@ export default function AdminLogin() {
           enterKeyHint="done"
           required
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          className={rejected ? 'api-invalid' : undefined}
+          aria-invalid={rejected || undefined}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            setRejected(false);
+          }}
         />
         <p className="admin-login-error" role="alert">{error}</p>
         <button type="submit" className="btn btn-primary" disabled={loading}>

@@ -28,17 +28,18 @@
   text-decoration: none;
 }
 
-.brand-mark {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 40px;
+}
+
+/* Square mark (the favicon), used where the full logo does not fit (admin). */
+.brand-icon {
+  display: block;
+  flex: none;
   border-radius: 12px;
-  background: linear-gradient(135deg, var(--primary), #ff8a4c);
-  color: var(--white);
-  font-weight: 800;
-  font-size: 0.95rem;
-  box-shadow: 0 6px 14px rgb(232 90 28 / 0.35);
+  box-shadow: 0 2px 8px rgb(14 44 78 / 0.18);
 }
 
 .brand-name {
@@ -50,6 +51,90 @@
 .brand-name span {
   color: var(--primary);
 }
+
+.brand-tagline {
+  max-width: 11rem;
+  padding-inline-start: 0.75rem;
+  border-inline-start: 2px solid var(--gray-200);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--gray-600);
+}
+
+/* "Servicios" disclosure */
+.services-menu {
+  position: relative;
+}
+
+.services-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.services-toggle svg {
+  transition: transform 0.15s var(--ease);
+}
+
+.services-toggle[aria-expanded='true'] {
+  background: var(--primary-soft);
+  color: var(--primary-hover);
+}
+
+.services-toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.services-panel {
+  position: absolute;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-start: 0;
+  z-index: 10;
+  display: grid;
+  min-width: 15rem;
+  padding: 0.4rem;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow-lg);
+  list-style: none;
+}
+
+.services-panel[hidden] {
+  display: none;
+}
+
+.services-link {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+  font-size: 0.92rem;
+  text-decoration: none;
+  color: var(--gray-800);
+}
+
+.services-link:hover {
+  background: var(--gray-100);
+}
+
+/* Each service keeps its colour from the landing tiles. */
+.services-dot {
+  flex: none;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+}
+
+.lane-dot-agricola { background: var(--lane-agricola); }
+.lane-dot-paqueteria { background: var(--lane-paqueteria); }
+.lane-dot-general { background: var(--lane-general); }
 
 .site-nav {
   display: flex;
@@ -85,6 +170,12 @@
   margin-inline-start: 0.5rem;
   min-height: 42px;
   padding-block: 0.5rem;
+}
+
+.site-nav-cta .wa-icon,
+.mobile-menu .wa-icon {
+  width: 18px;
+  height: 18px;
 }
 
 .menu-toggle {
@@ -131,7 +222,30 @@
   display: none;
 }
 
-@media (max-width: 760px) {
+/* The tagline needs room; the full nav needs more. */
+@media (max-width: 1220px) {
+  .brand-tagline { display: none; }
+}
+
+.mobile-menu-group {
+  padding: 0.6rem 1rem 0.2rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--gray-600);
+}
+
+.mobile-menu-sub {
+  display: grid;
+  gap: 0.2rem;
+  padding-inline-start: 0.75rem;
+  list-style: none;
+}
+
+.mobile-menu-sub .mobile-menu-link {
+  display: block;
+}
+
+@media (max-width: 1000px) {
   .site-nav { display: none; }
   .menu-toggle { display: grid; }
 

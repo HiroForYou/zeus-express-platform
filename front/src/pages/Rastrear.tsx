@@ -16,19 +16,23 @@ export default function Rastrear() {
   const [code, setCode] = useState(codeParam);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // True when the API did not recognise the code: the input is marked in red.
+  const [codeInvalid, setCodeInvalid] = useState(false);
   const [data, setData] = useState<TrackResponse['data'] | null>(null);
 
   const track = async (rawCode: string) => {
     const trimmed = rawCode.trim().toUpperCase();
     if (!trimmed) return;
     setError(null);
+    setCodeInvalid(false);
     setData(null);
     setLoading(true);
     try {
       const res = await api<TrackResponse>(`/api/shipments/track/${encodeURIComponent(trimmed)}`);
       setData(res.data);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 404) {
+      if (err instanceof ApiError && (err.status === 404 || err.status === 400)) {
+        setCodeInvalid(true);
         setError(`No encontramos un envío con el código ${trimmed}. Revisa que esté completo, por ejemplo ZE-20260203-001.`);
       } else {
         setError(errorMessage(err, 'No se pudo consultar el envío. Inténtalo de nuevo.'));
@@ -85,8 +89,12 @@ export default function Rastrear() {
                   placeholder="ZE-20260203-001"
                   aria-describedby="tracking-code-hint"
                   value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  className="rastrear-input"
+                  onChange={(e) => {
+                    setCode(e.target.value);
+                    setCodeInvalid(false);
+                  }}
+                  aria-invalid={codeInvalid || undefined}
+                  className={`rastrear-input ${codeInvalid ? 'api-invalid' : ''}`}
                 />
                 <button type="submit" className="btn btn-primary" disabled={loading}>
                   {loading ? 'Buscando…' : 'Consultar'}

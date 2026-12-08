@@ -48,7 +48,7 @@ export default function AdminLayout() {
       <header className="admin-topbar">
         <div className="admin-topbar-inner">
           <Link to="/admin/resumen" className="brand" aria-label="Zeus Express, panel admin">
-            <span className="brand-mark" aria-hidden="true">ZE</span>
+            <img className="brand-icon" src="/favicon.svg" alt="" width="40" height="40" />
             <span className="brand-name">ZEUS <span>ADMIN</span></span>
           </Link>
           <nav className="admin-nav" aria-label="Administración">

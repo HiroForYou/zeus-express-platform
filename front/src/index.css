@@ -9,8 +9,18 @@
   --primary: #e85a1c;
   --primary-hover: #c94a12;
   --primary-soft: #fff1ea;
+  /* Orange for fills that carry white text: 4.7:1 (AA). --primary alone is 3.55:1 with white. */
+  --primary-strong: #c94a12;
+  --primary-strong-hover: #a83c0c;
   --secondary: #1b1b1f;
   --accent: #ffb703;
+
+  /* Service lanes: one color per service, from the landing tile to its form. */
+  --lane-agricola: #2f7a34;
+  --lane-paqueteria: #1f3550;
+  --lane-general: var(--primary-strong);
+  --whatsapp: #177840;
+  --whatsapp-hover: #11612f;
 
   /* Neutrals */
   --background: #f7f6f4;
@@ -44,8 +54,42 @@
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
+/* One colour per service wherever an element carries data-lane. */
+[data-lane='agricola'] { --lane: var(--lane-agricola); }
+[data-lane='paqueteria'] { --lane: var(--lane-paqueteria); }
+[data-lane='general'] { --lane: var(--lane-general); }
+
 html {
   scroll-behavior: smooth;
+  /* Scrollbar in the brand colours: brand-orange thumb on a warm track (>= 3:1 against it). */
+  scrollbar-color: var(--primary-strong) #e8e4de;
+}
+
+/* Browsers without the standard property (older Safari) get the WebKit version. */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 12px;
+    height: 12px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: #e8e4de;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border: 3px solid #e8e4de;
+    border-radius: 999px;
+    background: var(--primary-strong);
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--primary-strong-hover);
+  }
+}
+
+/* Section anchors land below the sticky header (68px) with a little air. */
+[id] {
+  scroll-margin-top: 5.5rem;
 }
 
 body {
@@ -126,13 +170,13 @@ textarea {
 }
 
 .btn-primary {
-  background: var(--primary);
+  background: var(--primary-strong);
   color: var(--white);
   box-shadow: 0 8px 18px rgb(232 90 28 / 0.35);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--primary-hover);
+  background: var(--primary-strong-hover);
 }
 
 .btn-ghost {
@@ -143,6 +187,16 @@ textarea {
 
 .btn-ghost:hover {
   background: rgb(255 255 255 / 0.14);
+}
+
+.btn-whatsapp {
+  background: var(--whatsapp);
+  color: var(--white);
+  box-shadow: 0 8px 18px rgb(23 120 64 / 0.3);
+}
+
+.btn-whatsapp:hover {
+  background: var(--whatsapp-hover);
 }
 
 .btn-outline {
@@ -215,16 +269,24 @@ textarea {
   to { opacity: 1; transform: none; }
 }
 
-/* Scroll reveal (toggled by useReveal). */
-.reveal {
+/* Scroll reveal. Content hides only while `html.js-reveal` is set (main.tsx sets it when
+   IntersectionObserver exists), and useReveal adds .is-visible. Without it, content stays visible. */
+.js-reveal .reveal {
   opacity: 0;
   transform: translateY(20px);
   transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
 }
 
-.reveal.is-visible {
+.js-reveal .reveal.is-visible {
   opacity: 1;
   transform: none;
+}
+
+@media print {
+  .js-reveal .reveal {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Fields: label above control, hint and error below. */
@@ -268,6 +330,22 @@ textarea {
   display: block;
 }
 
+/* Fields the API rejected after submit: same look as a browser-detected error. */
+:is(input, select, textarea).api-invalid {
+  border-color: var(--error);
+  border-width: 2px;
+  background-color: color-mix(in srgb, var(--error) 8%, var(--white, #fff));
+}
+
+.field-error-server {
+  display: block;
+}
+
+/* Show only the API message when both it and the browser message apply. */
+.api-invalid ~ .field-error:not(.field-error-server) {
+  display: none;
+}
+
 /* Hides content visually but keeps it in the accessibility tree. */
 .visually-hidden:where(:not(:focus-within, :active)) {
   position: absolute !important;
@@ -307,7 +385,7 @@ textarea {
     scroll-behavior: auto !important;
   }
 
-  .reveal {
+  .js-reveal .reveal {
     opacity: 1;
     transform: none;
   }

@@ -5,6 +5,8 @@ import Landing from './Landing';
 
 // Inner pages load on demand so the landing stays light.
 const RegistrarEnvio = lazy(() => import('./pages/RegistrarEnvio'));
+const Cotizar = lazy(() => import('./pages/Cotizar'));
+const Nosotros = lazy(() => import('./pages/Nosotros'));
 const Rastrear = lazy(() => import('./pages/Rastrear'));
 const Tarifas = lazy(() => import('./pages/Tarifas'));
 const AdminLogin = lazy(() => import('./pages/AdminLogin'));
@@ -25,6 +27,8 @@ function App() {
             <Route path="/registrar" element={<RegistrarEnvio />} />
             <Route path="/rastrear" element={<Rastrear />} />
             <Route path="/tarifas" element={<Tarifas />} />
+            <Route path="/cotizar/:servicio" element={<Cotizar />} />
+            <Route path="/nosotros" element={<Nosotros />} />
             <Route path="*" element={<NotFound />} />
           </Route>
           {/* Admin has its own chrome, without the public header/footer. */}

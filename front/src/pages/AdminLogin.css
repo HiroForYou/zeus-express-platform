@@ -19,15 +19,8 @@
   animation: page-enter 0.4s var(--ease) both;
 }
 
-.admin-login-form .brand-mark {
-  width: 48px;
-  height: 48px;
+.admin-login-form .brand-icon {
   border-radius: 14px;
-  background: linear-gradient(135deg, var(--primary), #ff8a4c);
-  color: var(--white);
-  display: grid;
-  place-items: center;
-  font-weight: 800;
 }
 
 .admin-login-form h1 {

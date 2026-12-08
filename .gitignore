@@ -34,6 +34,8 @@ yarn-error.log*
 
 # Caches
 .cache/
+__pycache__/
+.venv/
 .eslintcache
 .vite/
 .turbo/
@@ -67,3 +69,6 @@ desktop.ini
 *.sqlite
 *.sqlite3
 uploads/
+
+
+mejoras.pdf

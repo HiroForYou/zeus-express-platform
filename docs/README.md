@@ -10,6 +10,7 @@ Carpeta con la especificación funcional y el plan de trabajo por etapas.
 |-----------|-------------|
 | [**documento-funcional.md**](documento-funcional.md) | Especificación técnica funcional completa (versión 1.0). Incluye resumen ejecutivo, stack, arquitectura, módulos, base de datos, APIs, pagos, notificaciones, admin y requisitos adicionales. |
 | [**documento-fuente.md**](documento-fuente.md) | Documento fuente del cliente (requisitos originales). |
+| [**imagenes-real-esrgan.md**](imagenes-real-esrgan.md) | Cómo se generaron las imágenes de la landing desde el mockup del cliente con el modelo Real-ESRGAN, y cómo regenerarlas. |
 
 ---
 

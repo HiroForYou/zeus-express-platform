@@ -1,0 +1,143 @@
+/* Quote form. Its colour (--lane) comes from the surrounding service card. */
+.quote-form {
+  --lane: var(--primary);
+  container-type: inline-size;
+}
+
+.service-card .quote-form {
+  --lane: inherit;
+}
+
+/* One column by default; short fields pair up only when the form itself is wide enough. */
+.quote-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  column-gap: 1.25rem;
+}
+
+.quote-grid > .field {
+  min-width: 0;
+}
+
+@container (min-width: 520px) {
+  .quote-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quote-grid > .field {
+    grid-column: 1 / -1;
+  }
+
+  .quote-grid > .field.is-half {
+    grid-column: auto;
+  }
+}
+
+.quote-form .field :is(input, select, textarea) {
+  min-height: 46px;
+  padding: 0.55rem 0.85rem;
+  border: 1.5px solid var(--gray-400);
+  border-radius: var(--radius-sm);
+  background: var(--white);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.quote-form .field textarea {
+  resize: vertical;
+}
+
+.quote-form .field :is(input, select, textarea):focus {
+  outline: none;
+  border-color: var(--lane);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lane) 28%, transparent);
+}
+
+.quote-form .field input::placeholder,
+.quote-form .field textarea::placeholder {
+  color: var(--gray-600);
+  opacity: 0.8;
+}
+
+.quote-other {
+  padding-inline-start: 0.85rem;
+  border-inline-start: 3px solid var(--lane);
+}
+
+/* Photo picker (front-end mockup, nothing is uploaded). */
+.photo-picker input[type='file'] {
+  padding: 0.6rem;
+  border-style: dashed;
+  cursor: pointer;
+}
+
+.photo-picker input[type='file']:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.photo-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+  list-style: none;
+}
+
+.photo-list li {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+}
+
+.photo-list img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--gray-200);
+}
+
+.photo-remove {
+  min-height: 32px;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--gray-200);
+  border-radius: 999px;
+  background: var(--white);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.photo-remove:hover {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.quote-sent {
+  display: grid;
+  gap: 0.3rem;
+  margin-top: 1.25rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--success-soft);
+  color: var(--gray-800);
+}
+
+.quote-sent a {
+  font-weight: 700;
+  color: var(--success);
+}
+
+.quote-submit {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 1.25rem;
+  font-size: 1.02rem;
+}
+
+.quote-note {
+  margin-top: 0.6rem;
+  text-align: center;
+  font-size: 0.88rem;
+  color: var(--gray-600);
+}

@@ -82,7 +82,14 @@ export default function Tarifas() {
                   <tbody>
                     {data.map((dest) => (
                       <tr key={dest.destination}>
-                        <th scope="row">{dest.destination}</th>
+                        <th scope="row">
+                          {dest.destination}
+                          {dest.department && (
+                            <span className="tarifas-place">
+                              {[dest.department, dest.province, dest.district].filter(Boolean).join(', ')}
+                            </span>
+                          )}
+                        </th>
                         {sizes.map((size) => {
                           const rate = dest.rates.find((r) => r.size === size);
                           return <td key={size}>{rate ? `S/ ${rate.price.toFixed(2)}` : '—'}</td>;
