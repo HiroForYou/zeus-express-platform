@@ -14,6 +14,16 @@ Producción: https://zeus-express.christiansanchezsaune.workers.dev
 
 <p align="center"><img src="docs/screenshots/mobile.webp" alt="Landing en móvil (375 px)" width="280"></p>
 
+### Cotización y empresa
+
+| Cotizar carga agrícola (`/cotizar/agricola`) | Cotizar carga general (`/cotizar/general`) |
+|---|---|
+| ![Cotizar carga agrícola](docs/screenshots/cotizar-agricola.webp) | ![Cotizar carga general](docs/screenshots/cotizar-general.webp) |
+
+Los formularios de cotización arman un mensaje y abren WhatsApp con el número de `VITE_WHATSAPP_NUMBER`. Las fotos de la carga no se suben a la web: se adjuntan en el chat.
+
+![Nosotros](docs/screenshots/nosotros.webp)
+
 ## Estructura
 
 - `front/` — Frontend (Vite + React + TS). Rutas públicas: `/`, `/registrar`, `/cotizar/agricola`, `/cotizar/general`, `/rastrear`, `/tarifas`, `/nosotros`, `/privacidad`, `/terminos`, `/reclamos`. Rutas del panel: `/admin`, `/admin/resumen`, `/admin/envios`, `/admin/envios/:id`, `/admin/tarifas`. El número de WhatsApp que recibe las cotizaciones sale de `VITE_WHATSAPP_NUMBER` (variable de **build** del front; sin ella los enlaces de WhatsApp no llevan destinatario y el botón flotante no aparece).
@@ -142,5 +152,5 @@ Flujo de estados: `registered → in_transit → arrived → delivered`; `regist
 ## Estado actual
 
 - **API:** Hono en Cloudflare Workers con D1. Módulos Pricing, Shipments y Admin (JWT + refresh token en cookie). Solo pago contra entrega (COD).
-- **Front:** Landing, Registrar envío, Rastrear, Tarifas. Admin en `/admin`: Resumen (indicadores y gráfico), Envíos (filtros, orden, selección y cambio masivo, exportar CSV), Detalle (estado, cobro, cancelar, notas, historial) y Tarifas (edición de precios).
+- **Front:** Landing, Registrar envío, Rastrear, Tarifas, Cotizar (agrícola, paquetería y general, vía WhatsApp), Nosotros y páginas legales. Admin en `/admin`: Resumen (indicadores y gráfico), Envíos (filtros, orden, selección y cambio masivo, exportar CSV), Detalle (estado, cobro, cancelar, notas, historial) y Tarifas (edición de precios).
 - **Fuera de esta etapa:** Notificaciones, WhatsApp, pago online (SafetyPay), carga comercial/agrícola.
