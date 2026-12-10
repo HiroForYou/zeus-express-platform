@@ -7,11 +7,13 @@
 :root {
   /* Brand */
   --primary: #e85a1c;
-  --primary-hover: #c94a12;
+  --primary-hover: var(--primary-strong);
   --primary-soft: #fff1ea;
-  /* Orange for fills that carry white text: 4.7:1 (AA). --primary alone is 3.55:1 with white. */
-  --primary-strong: #c94a12;
-  --primary-strong-hover: #a83c0c;
+  /* Orange for TEXT and for fills that carry white text. Measured: 5.1:1 with white, 4.8:1 on the page
+     background (#f7f6f4) and 4.7:1 on --primary-soft. The brand orange (--primary, 3.5:1) is only for
+     decoration and large shapes, never for small text. */
+  --primary-strong: #bf4510;
+  --primary-strong-hover: #a03a0b;
   --secondary: #1b1b1f;
   --accent: #ffb703;
 
@@ -207,15 +209,32 @@ textarea {
 
 .btn-outline:hover {
   border-color: var(--primary);
-  color: var(--primary);
+  color: var(--primary-strong);
 }
 
 /* ---------- Page chrome shared by inner pages ---------- */
 .page-hero {
   position: relative;
+  overflow: hidden;
+  /* Fixed height on every inner page: it must not depend on how many lines the description takes. The
+     text starts at the top, so the title sits in the same place everywhere. 14.5rem holds the longest
+     case measured (a 4-line description on a 320px phone leaves 24px to spare). */
+  height: 14.5rem;
   color: var(--white);
   background: linear-gradient(120deg, rgb(27 27 31 / 0.92), rgb(27 27 31 / 0.6)), var(--hero-image) center / cover;
-  padding-block: clamp(2rem, 6vw, 4rem);
+  padding-block: clamp(2rem, 6vw, 4rem) 0;
+}
+
+/* A hero that also holds a form (the tracking search): taller, but just as fixed. */
+.page-hero.page-hero-form {
+  height: 20rem;
+}
+
+/* On phones the description and the hint take more lines. */
+@media (max-width: 520px) {
+  .page-hero.page-hero-form {
+    height: 23rem;
+  }
 }
 
 .page-hero h1 {

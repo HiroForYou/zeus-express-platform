@@ -16,7 +16,7 @@ Producción: https://zeus-express.christiansanchezsaune.workers.dev
 
 ## Estructura
 
-- `front/` — Frontend (Vite + React + TS). Rutas: `/`, `/registrar`, `/rastrear`, `/tarifas`, `/admin`, `/admin/resumen`, `/admin/envios`, `/admin/envios/:id`, `/admin/tarifas`.
+- `front/` — Frontend (Vite + React + TS). Rutas públicas: `/`, `/registrar`, `/cotizar/agricola`, `/cotizar/general`, `/rastrear`, `/tarifas`, `/nosotros`, `/privacidad`, `/terminos`, `/reclamos`. Rutas del panel: `/admin`, `/admin/resumen`, `/admin/envios`, `/admin/envios/:id`, `/admin/tarifas`. El número de WhatsApp que recibe las cotizaciones sale de `VITE_WHATSAPP_NUMBER` (variable de **build** del front; sin ella los enlaces de WhatsApp no llevan destinatario y el botón flotante no aparece).
 - `worker/` — API en Cloudflare Workers (Hono + D1). Migraciones en `worker/migrations`, datos iniciales en `worker/seed/seed.sql`.
 - `docs/` — Documentación funcional (etapa inicial y resto de etapas).
 - `.github/workflows/deploy.yml` — CI (tests en cada PR) y despliegue automático al hacer push a `main`.
@@ -34,14 +34,50 @@ pnpm build:front && pnpm dev         # http://localhost:8787 (front + API)
 
 En Windows (cmd) define las variables con `set "ADMIN_EMAIL=..."` antes de `pnpm admin:local`. `start-dev.cmd` arranca la API y el front con recarga en caliente (http://localhost:5173, que reenvía `/api` a 8787).
 
-No hay cuenta de administrador por defecto.
+En `worker/.env` deja `APP_ENV=development` y un `JWT_SECRET` de al menos 32 caracteres (el archivo no se versiona; `.env.example` explica cada variable). Sin `JWT_SECRET`, la API responde 500.
+
+### Administradores
+
+No hay cuenta de administrador por defecto. Se gestionan con `worker/scripts/create-admin.mjs`, que solo guarda el hash PBKDF2 de la contraseña, nunca la contraseña.
+
+| Qué quieres | Comando (dentro de `worker/`) |
+|-------------|-------------------------------|
+| Crear un admin en la base local | `pnpm admin:local` |
+| Cambiar la contraseña de un admin que ya existe, en local | `pnpm admin:reset:local` |
+| Crear un admin en producción | `pnpm admin:remote` |
+| Cambiar la contraseña de un admin en producción | `pnpm admin:reset:remote` |
+
+Los cuatro leen estas variables de entorno:
+
+| Variable | Obligatoria | Notas |
+|----------|-------------|-------|
+| `ADMIN_EMAIL` | sí | Correo válido, sin espacios ni comillas. |
+| `ADMIN_PASSWORD` | sí | Mínimo 8 caracteres en local y 12 en producción. Se rechazan contraseñas de ejemplo como `admin123`. |
+| `ADMIN_NAME` | no | Nombre que se muestra. Por defecto `Administrador`. Solo se usa al crear. |
+
+Ejemplo en Windows (cmd), dentro de `worker/`:
+
+```bat
+set "ADMIN_EMAIL=ana@empresa.pe"
+set "ADMIN_PASSWORD=una-clave-larga-y-unica"
+pnpm admin:local
+set "ADMIN_PASSWORD="
+```
+
+Reglas del script:
+
+- **Crear (`admin:local` / `admin:remote`) nunca modifica a un usuario que ya existe.** Si el correo ya está, imprime `Ya existía un usuario con …; no se modificó.` y la contraseña sigue siendo la de la primera vez. Si lo ejecutas de nuevo con otra contraseña esperando cambiarla, no pasa nada.
+- **Para cambiar la contraseña usa `admin:reset:*`.** Falla con un mensaje claro si el correo no existe o si el usuario no tiene rol `admin`, y confirma el cambio comprobando el hash guardado. El restablecimiento solo cambia la contraseña: no cierra las sesiones abiertas ni revoca sus tokens de refresco, así que una sesión ya iniciada puede seguir activa. Si sospechas que la contraseña anterior se filtró, cierra la sesión desde el panel o borra las filas de `refresh_tokens` de ese usuario.
+- **Un correo = un usuario.** La tabla `users` tiene restricción de unicidad en `email`. Los envíos y los tokens de sesión dependen de `users`, por eso no se borra un admin para recrearlo: se restablece su contraseña.
+- **Contraseñas fuera del historial.** Pásalas solo por variable de entorno (y límpialas al terminar, como en el ejemplo); no las escribas en archivos versionados ni en el chat. En `cmd`, escribe `set "X=valor"` con comillas, porque `set X=valor && …` guarda el espacio final como parte del valor.
+- **Revisar quién existe (solo lectura):** `pnpm exec wrangler d1 execute DB --local --command "SELECT email, role FROM users"` (añade `--remote` para producción).
 
 ## Pruebas
 
 ```bash
 cd worker
 pnpm typecheck
-pnpm test        # 102 pruebas en el runtime de Workers con D1 local (requiere front/dist)
+pnpm test        # 107 pruebas en el runtime de Workers con D1 local (requiere front/dist)
 pnpm smoke       # recorrido completo contra una API en marcha (BASE_URL, QA_ADMIN_EMAIL, QA_ADMIN_PASSWORD); crea envíos reales
 ```
 
@@ -66,6 +102,8 @@ node -e "process.stdout.write(require('crypto').randomBytes(48).toString('base64
 ADMIN_EMAIL=tu@correo.pe ADMIN_PASSWORD='clave-de-12+' pnpm admin:remote
 pnpm run deploy
 ```
+
+Para cambiar la contraseña de un admin que ya existe en producción: `pnpm admin:reset:remote` con las mismas variables (ver [Administradores](#administradores)).
 
 `JWT_SECRET` vive solo en Cloudflare. Sin un valor de al menos 32 caracteres, la API responde 500 a propósito.
 

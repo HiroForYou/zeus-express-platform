@@ -303,5 +303,8 @@ def build_hero(mockup: np.ndarray) -> None:
     write_jpg(cache_path('hero-preview.jpg'), resize_to_width(final, 1600), 85)
 
     extended = extend_with_haze(final)
-    write_jpg(OUT_DIR / 'hero-ruta-ext.jpg', extended, QUALITY)
-    log(f'hero-ruta-ext.jpg {extended.shape[1]}x{extended.shape[0]} (preview in {cache_path("hero-preview.jpg")})')
+    # Written to the cache, not to front/public: the hero the site uses is now supplied by the owner and
+    # a rebuild must not overwrite it. Copy this file over front/public/images/hero-ruta-ext.jpg to use it.
+    write_jpg(cache_path('hero-ruta-ext.jpg'), extended, QUALITY)
+    log(f'hero-ruta-ext.jpg {extended.shape[1]}x{extended.shape[0]} in {cache_path("hero-ruta-ext.jpg")} '
+        f'(preview in {cache_path("hero-preview.jpg")})')

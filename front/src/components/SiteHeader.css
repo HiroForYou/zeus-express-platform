@@ -49,14 +49,14 @@
 }
 
 .brand-name span {
-  color: var(--primary);
+  color: var(--primary-strong); /* 3.55:1 with the brand orange; this is 16px text */
 }
 
 .brand-tagline {
   max-width: 11rem;
   padding-inline-start: 0.75rem;
   border-inline-start: 2px solid var(--gray-200);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 600;
   line-height: 1.25;
   color: var(--gray-600);

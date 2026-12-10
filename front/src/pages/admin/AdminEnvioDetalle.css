@@ -1,4 +1,7 @@
 .crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
   font-weight: 700;
   color: var(--gray-600);
   text-decoration: none;
@@ -74,7 +77,7 @@
 }
 
 .fact dt {
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -87,6 +90,9 @@
 }
 
 .fact a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
   color: var(--primary-hover);
 }
 
@@ -163,7 +169,7 @@
   border-radius: 999px;
   background: var(--warning-soft);
   color: var(--warning);
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 700;
 }
 
@@ -173,7 +179,7 @@
 }
 
 .history-actor {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   color: var(--gray-600);
 }
 

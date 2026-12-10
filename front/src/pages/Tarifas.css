@@ -1,114 +1,295 @@
 .tarifas-body {
+  /* The site header is sticky; the table header sticks right below it. */
+  --site-header-h: 69px;
   padding-block: 2rem 0;
 }
 
-.tarifas-card {
-  padding: 0.5rem;
+/* ---------- Search ---------- */
+.tarifas-search {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.9rem;
 }
 
-.tarifas-table-wrap {
-  overflow-x: auto;
-  border-radius: var(--radius-sm);
+.tarifas-search label {
+  font-weight: 700;
+}
+
+.tarifas-search input {
+  width: min(100%, 26rem);
+  min-height: 46px;
+  padding: 0.55rem 1rem;
+  border: 1.5px solid var(--gray-400);
+  border-radius: 999px;
+  background: var(--white);
+}
+
+.tarifas-search input:focus {
+  outline: none;
+  border-color: var(--primary-strong);
+  box-shadow: 0 0 0 3px rgb(232 90 28 / 0.25);
+}
+
+.tarifas-count {
+  font-size: 0.9rem;
+  color: var(--gray-600);
+}
+
+/* ---------- Board: the table fills the card edge to edge (no white frame) ---------- */
+.tarifas-board {
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow);
+  /* `clip` rounds the corners without turning the card into a scroll container, so the sticky header keeps working. */
+  overflow: clip;
+}
+
+.tarifas-board[hidden] {
+  display: none;
 }
 
 .tarifas-table {
   width: 100%;
-  border-collapse: collapse;
+  border-collapse: separate;
+  border-spacing: 0;
   font-size: 0.95rem;
-}
-
-.tarifas-table th,
-.tarifas-table td {
-  padding: 0.9rem 0.9rem;
-  text-align: center;
-  white-space: nowrap;
 }
 
 .tarifas-table thead th {
   position: sticky;
-  top: 0;
+  top: var(--site-header-h);
+  z-index: 2;
+  padding: 0.75rem 0.9rem;
   background: var(--secondary);
+  /* Column widths are fractional, which leaves hairline seams between cells; 1px of the same colour closes them. */
+  box-shadow: 0 0 0 1px var(--secondary);
   color: var(--white);
-  font-size: 0.8rem;
+  text-align: center;
+  vertical-align: bottom;
+  line-height: 1.2;
+}
+
+.tarifas-table thead th:first-child {
+  padding-inline-start: 1.25rem;
+  text-align: start;
+  font-size: 0.84rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 
-.tarifas-table thead th:first-child {
-  text-align: start;
-  border-top-left-radius: var(--radius-sm);
+.size-name {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
 }
 
-.tarifas-table thead th:last-child {
-  border-top-right-radius: var(--radius-sm);
+.size-hint {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.78);
 }
 
-.tarifas-table tbody tr {
+/* Department header row */
+.tarifas-group th {
+  padding: 0.6rem 1.25rem;
   border-bottom: 1px solid var(--gray-200);
-  transition: background-color 0.15s;
-}
-
-.tarifas-table tbody tr:hover {
   background: var(--primary-soft);
+  color: var(--gray-800);
+  text-align: start;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-.tarifas-table tbody tr:last-child {
+.tarifas-group th span,
+.tarifas-cards h2 span {
+  margin-inline-start: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--gray-600);
+}
+
+.tarifas-table tbody tr:not(.tarifas-group) > * {
+  padding: 0.75rem 0.9rem;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.tarifas-table tbody:last-of-type tr:last-child > * {
   border-bottom: 0;
 }
 
+.tarifas-table tbody tr:not(.tarifas-group):hover {
+  background: color-mix(in srgb, var(--primary-soft) 55%, var(--white));
+}
+
 .tarifas-table th[scope='row'] {
+  padding-inline-start: 1.25rem;
   text-align: start;
   font-weight: 700;
+}
+
+.tarifas-table td {
+  text-align: center;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .tarifas-place {
   display: block;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 500;
   color: var(--gray-600);
 }
 
-.tarifas-table td {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Keep the destination visible while scrolling the table sideways. */
-@media (max-width: 760px) {
-  .tarifas-table tbody th[scope='row'] {
-    position: sticky;
-    inset-inline-start: 0;
-    background: var(--white);
-    box-shadow: 1px 0 0 var(--gray-200);
-  }
-
-  .tarifas-table thead th:first-child {
-    position: sticky;
-    inset-inline-start: 0;
-    z-index: 1;
-  }
-}
-
+/* Lighter than a solid pill on every row; it fills in when the row is hovered or the link focused. */
 .tarifas-link {
-  display: inline-block;
-  padding: 0.3rem 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 36px;
+  padding: 0.3rem 1rem;
+  border: 1.5px solid var(--primary-strong);
   border-radius: 999px;
-  background: var(--primary-strong);
-  color: var(--white);
+  background: transparent;
+  color: var(--primary-strong);
   font-size: 0.85rem;
   font-weight: 700;
   text-decoration: none;
-  transition: background-color 0.15s;
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.tarifas-link::after {
+  content: '→';
+}
+
+.tarifas-table tbody tr:hover .tarifas-link,
+.tarifas-link:focus-visible {
+  background: var(--primary-strong);
+  color: var(--white);
 }
 
 .tarifas-link:hover {
   background: var(--primary-strong-hover);
+  border-color: var(--primary-strong-hover);
+  color: var(--white);
 }
 
+/* ---------- Cards (phones and tablets) ---------- */
+.tarifas-cards {
+  display: none;
+}
+
+.tarifas-cards h2 {
+  margin-bottom: 0.6rem;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gray-800);
+}
+
+.tarifas-cards section + section {
+  margin-top: 1.5rem;
+}
+
+.tarifas-cards ul {
+  display: grid;
+  gap: 0.75rem;
+  list-style: none;
+}
+
+.tarifas-item {
+  padding: 1rem;
+  border-radius: var(--radius);
+  background: var(--white);
+  box-shadow: var(--shadow-sm);
+}
+
+.tarifas-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.tarifas-item-name {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.tarifas-prices {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7.25rem, 1fr));
+  gap: 0.5rem;
+}
+
+.tarifas-prices > div {
+  padding: 0.5rem 0.7rem;
+  border-radius: var(--radius-sm);
+  background: var(--gray-100);
+}
+
+.tarifas-prices dt {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--gray-600);
+}
+
+.tarifas-prices dt small {
+  display: block;
+  font-size: inherit;
+  font-weight: 500;
+}
+
+.tarifas-prices dd {
+  font-size: 1rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 900px) {
+  .tarifas-body {
+    padding-block: 1.25rem 0;
+  }
+
+  /* Each destination is its own card, so the board loses its own card look. */
+  .tarifas-board {
+    background: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .tarifas-table {
+    display: none;
+  }
+
+  .tarifas-cards {
+    display: block;
+  }
+}
+
+/* ---------- Notes, empty and error states ---------- */
 .tarifas-notes {
   margin-top: 1.25rem;
   padding-inline-start: 1.2rem;
   color: var(--gray-600);
   font-size: 0.9rem;
+}
+
+.tarifas-empty {
+  padding: 1.25rem;
+  border-radius: var(--radius);
+  background: var(--white);
 }
 
 .tarifas-error {

@@ -10,7 +10,7 @@ export const AGRICOLA_QUOTE: QuoteConfig = {
     { name: 'correo', label: 'Correo electrónico', type: 'email', required: true, placeholder: 'Ej. contacto@empresa.com', autoComplete: 'email', half: true },
     { name: 'producto', label: 'Producto agrícola', type: 'select', required: true, placeholder: 'Selecciona un producto', options: ['Plátano', 'Papaya', 'Palta', 'Otros'], otherLabel: '¿Qué producto?', half: true },
     { name: 'presentacion', label: 'Presentación de la carga', type: 'select', options: ['Racimos', 'Jabas', 'Cajas', 'Otra presentación'], half: true },
-    { name: 'cantidad', label: 'Cantidad aproximada', type: 'text', required: true, placeholder: 'Ej. 50,000 plátanos / 500 jabas o cajas / 20 toneladas' },
+    { name: 'cantidad', label: 'Cantidad aproximada', type: 'text', required: true, placeholder: 'Ej. 20 toneladas', hint: 'Puedes usar unidades, jabas, cajas o toneladas.' },
     { name: 'origen', label: 'Lugar de recojo (origen)', type: 'text', required: true, placeholder: 'Ej. Satipo, Junín', half: true },
     { name: 'destino', label: 'Destino', type: 'text', required: true, placeholder: 'Ej. Lima, Ate', half: true },
     { name: 'fecha', label: 'Fecha tentativa', type: 'date', half: true },

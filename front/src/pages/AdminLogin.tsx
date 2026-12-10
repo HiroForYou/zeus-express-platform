@@ -4,10 +4,22 @@ import { Link } from 'react-router-dom';
 import { adminSession, api, ApiError, errorMessage, LoginResponse } from '../api/client';
 import './AdminLogin.css';
 
+/** Eye (password hidden: click to show) or crossed-out eye (password visible: click to hide). */
+function EyeIcon({ off }: { off: boolean }) {
+  return (
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z" />
+      <circle cx="12" cy="12" r="3" />
+      {off && <path d="M4 4l16 16" />}
+    </svg>
+  );
+}
+
 export default function AdminLogin() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Rejected credentials: both fields are marked (the API does not say which one is wrong).
@@ -66,21 +78,33 @@ export default function AdminLogin() {
           }}
         />
         <label htmlFor="admin-password">Contraseña</label>
-        <input
-          id="admin-password"
-          name="password"
-          type="password"
-          autoComplete="current-password"
-          enterKeyHint="done"
-          required
-          value={password}
-          className={rejected ? 'api-invalid' : undefined}
-          aria-invalid={rejected || undefined}
-          onChange={(e) => {
-            setPassword(e.target.value);
-            setRejected(false);
-          }}
-        />
+        <div className="password-field">
+          <input
+            id="admin-password"
+            name="password"
+            type={showPassword ? 'text' : 'password'}
+            autoComplete="current-password"
+            enterKeyHint="done"
+            required
+            value={password}
+            className={rejected ? 'api-invalid' : undefined}
+            aria-invalid={rejected || undefined}
+            onChange={(e) => {
+              setPassword(e.target.value);
+              setRejected(false);
+            }}
+          />
+          <button
+            type="button"
+            className="password-toggle"
+            onClick={() => setShowPassword((v) => !v)}
+            aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+            aria-pressed={showPassword}
+            aria-controls="admin-password"
+          >
+            <EyeIcon off={showPassword} />
+          </button>
+        </div>
         <p className="admin-login-error" role="alert">{error}</p>
         <button type="submit" className="btn btn-primary" disabled={loading}>
           {loading ? 'Entrando…' : 'Entrar'}

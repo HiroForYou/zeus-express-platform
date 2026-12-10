@@ -1,0 +1,44 @@
+/* Phones and tablets only; on wider screens the header has its own WhatsApp button. */
+.wa-float {
+  position: fixed;
+  inset-inline-end: max(1rem, env(safe-area-inset-right));
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: none;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--whatsapp);
+  color: var(--white);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.28);
+  transition: transform 0.2s var(--ease), opacity 0.2s, background-color 0.2s;
+}
+
+.wa-float .wa-icon {
+  width: 30px;
+  height: 30px;
+}
+
+.wa-float:hover {
+  background: var(--whatsapp-hover);
+  transform: translateY(-2px);
+}
+
+.wa-float.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+}
+
+@media (max-width: 900px) {
+  .wa-float {
+    display: grid;
+  }
+}
+
+@media print {
+  .wa-float {
+    display: none;
+  }
+}

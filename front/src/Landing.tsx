@@ -256,6 +256,7 @@ export default function Landing() {
                     ) : (
                       <span className="dest-price dest-price-pending">Enviar aquí</span>
                     )}
+                    <span className="dest-note">Pago contra entrega</span>
                   </span>
                 </Link>
               </li>

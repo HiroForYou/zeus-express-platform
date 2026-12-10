@@ -7,6 +7,7 @@ import Landing from './Landing';
 const RegistrarEnvio = lazy(() => import('./pages/RegistrarEnvio'));
 const Cotizar = lazy(() => import('./pages/Cotizar'));
 const Nosotros = lazy(() => import('./pages/Nosotros'));
+const Legal = lazy(() => import('./pages/Legal'));
 const Rastrear = lazy(() => import('./pages/Rastrear'));
 const Tarifas = lazy(() => import('./pages/Tarifas'));
 const AdminLogin = lazy(() => import('./pages/AdminLogin'));
@@ -29,6 +30,9 @@ function App() {
             <Route path="/tarifas" element={<Tarifas />} />
             <Route path="/cotizar/:servicio" element={<Cotizar />} />
             <Route path="/nosotros" element={<Nosotros />} />
+            <Route path="/privacidad" element={<Legal kind="privacidad" />} />
+            <Route path="/terminos" element={<Legal kind="terminos" />} />
+            <Route path="/reclamos" element={<Legal kind="reclamos" />} />
             <Route path="*" element={<NotFound />} />
           </Route>
           {/* Admin has its own chrome, without the public header/footer. */}

@@ -3,6 +3,8 @@
 //   ADMIN_EMAIL=ana@empresa.pe ADMIN_PASSWORD='...' node scripts/create-admin.mjs --local
 //   ADMIN_EMAIL=ana@empresa.pe ADMIN_PASSWORD='...' node scripts/create-admin.mjs --remote
 //
+// Add --reset to change the password of an admin that already exists (pnpm admin:reset:local).
+//
 // - La contraseña nunca se guarda ni se imprime: solo su hash PBKDF2-SHA256
 //   (mismo formato que verifica src/lib/crypto.ts).
 // - INSERT OR IGNORE por email: un usuario existente nunca se sobrescribe (igual que el seed original).
@@ -53,19 +55,55 @@ const wranglerBin = fileURLToPath(new URL('../node_modules/wrangler/bin/wrangler
 // Optional `--persist-to <dir>` for a non-default local state directory.
 const persistIdx = process.argv.indexOf('--persist-to');
 const persist = persistIdx > 0 && target === '--local' ? ['--persist-to', process.argv[persistIdx + 1]] : [];
-const res = spawnSync(process.execPath, [wranglerBin, 'd1', 'execute', 'DB', target, ...persist, '--json', '--command', sql], {
-  stdio: ['inherit', 'pipe', 'inherit'],
-  encoding: 'utf8',
-});
-if (res.status !== 0) {
-  console.error('wrangler d1 execute falló.');
-  process.exit(res.status ?? 1);
+
+function run(statement) {
+  const res = spawnSync(process.execPath, [wranglerBin, 'd1', 'execute', 'DB', target, ...persist, '--json', '--command', statement], {
+    stdio: ['inherit', 'pipe', 'inherit'],
+    encoding: 'utf8',
+  });
+  if (res.status !== 0) {
+    console.error('wrangler d1 execute falló.');
+    process.exit(res.status ?? 1);
+  }
+  try {
+    return JSON.parse(res.stdout);
+  } catch {
+    console.error('No se pudo leer la respuesta de wrangler:', res.stdout);
+    process.exit(1);
+  }
 }
-let changes = 0;
-try {
-  changes = JSON.parse(res.stdout).reduce((n, r) => n + (r?.meta?.changes ?? 0), 0);
-} catch {
-  console.error('No se pudo leer la respuesta de wrangler:', res.stdout);
+
+// Local D1 does not report `meta.changes` in the --json output (it only has `duration`), so counting changes
+// always said "already existed". Existence is checked with a SELECT before and after the insert instead.
+const exists = () => run(`SELECT 1 AS found FROM users WHERE email = ${q(email)};`).some((r) => (r?.results?.length ?? 0) > 0);
+
+// --reset: change the password of an existing admin (the plain mode never touches an existing user).
+if (process.argv.includes('--reset')) {
+  if (!exists()) {
+    console.error(`No hay ningún usuario con ${email}. Quita --reset para crearlo.`);
+    process.exit(1);
+  }
+  run(`UPDATE users SET password_hash = ${q(passwordHash)}, updated_at = ${q(now)} WHERE email = ${q(email)} AND role = 'admin';`);
+  // The hash is salted, so the stored value only equals the new one if the UPDATE really ran.
+  const changed = run(`SELECT 1 AS ok FROM users WHERE email = ${q(email)} AND password_hash = ${q(passwordHash)};`).some(
+    (r) => (r?.results?.length ?? 0) > 0,
+  );
+  if (!changed) {
+    console.error('No se pudo cambiar la contraseña. ¿El usuario existe y tiene rol admin?');
+    process.exit(1);
+  }
+  console.log(`Contraseña restablecida para ${email}. Las sesiones ya abiertas no se cierran.`);
+  process.exit(0);
+}
+
+if (exists()) {
+  console.log(`Ya existía un usuario con ${email}; no se modificó.`);
+  process.exit(0);
+}
+run(sql);
+if (!exists()) {
+  // INSERT OR IGNORE drops the row silently when a constraint fails, so say it out loud.
+  console.error('No se pudo crear el administrador: la base ignoró la inserción. Revisa las restricciones de la tabla users.');
   process.exit(1);
 }
-console.log(changes > 0 ? `Administrador creado: ${email}` : `Ya existía un usuario con ${email}; no se modificó.`);
+console.log(`Administrador creado: ${email}`);

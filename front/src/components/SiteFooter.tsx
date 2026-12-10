@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { CONTACT } from '../lib/contact';
 import { ABOUT_PATH, SERVICE_PATHS } from '../lib/sections';
 import './SiteFooter.css';
 
@@ -32,16 +33,21 @@ export default function SiteFooter() {
         <div>
           <h2 className="footer-title">Contacto</h2>
           <ul>
-            <li><a href="tel:+5150033833">500 33 833</a></li>
-            <li><a href="mailto:contacto@zeusexpress.pe">contacto@zeusexpress.pe</a></li>
-            <li>Lima, Perú</li>
+            <li><a href={CONTACT.phoneHref}>{CONTACT.phone}</a></li>
+            <li><a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a></li>
+            <li>{CONTACT.place}</li>
           </ul>
         </div>
       </div>
 
       <div className="container footer-bottom">
         <p>&copy; {year} Zeus Express. Todos los derechos reservados.</p>
-        <Link to="/admin" className="footer-admin">Acceso administrador</Link>
+        <nav className="footer-legal" aria-label="Información legal">
+          <Link to="/reclamos">Reclamos y quejas</Link>
+          <Link to="/privacidad">Privacidad</Link>
+          <Link to="/terminos">Términos</Link>
+          <Link to="/admin" className="footer-admin">Acceso administrador</Link>
+        </nav>
       </div>
     </footer>
   );

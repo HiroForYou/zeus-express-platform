@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import SiteHeader from './SiteHeader';
 import SiteFooter from './SiteFooter';
+import WhatsappFloat from './WhatsappFloat';
 
 /** Public shell: skip link, header, routed page, footer. */
 export default function Layout() {
@@ -32,6 +33,7 @@ export default function Layout() {
         <Outlet />
       </div>
       <SiteFooter />
+      <WhatsappFloat />
     </>
   );
 }

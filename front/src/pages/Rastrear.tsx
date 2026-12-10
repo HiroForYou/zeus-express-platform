@@ -67,7 +67,7 @@ export default function Rastrear() {
 
   return (
     <main className="rastrear-page">
-      <section className="page-hero" style={{ '--hero-image': "url('/images/warehouse.jpg')" } as React.CSSProperties}>
+      <section className="page-hero page-hero-form" style={{ '--hero-image': "url('/images/warehouse.jpg')" } as React.CSSProperties}>
         <div className="container">
           <h1>Rastrear mi paquete</h1>
           <p>Escribe tu código y mira en qué punto del camino va tu envío.</p>

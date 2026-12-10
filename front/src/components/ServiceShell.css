@@ -8,9 +8,7 @@
    scaled above its own pixel height (the smallest source is 489px tall; the hero is ~230px), so it
    stays sharp. Layers: left fade, photo, base colour. */
 .page-hero.service-hero {
-  overflow: hidden;
-  padding-bottom: clamp(2.75rem, 6vw, 3.5rem);
-  background: #0e1b2c;
+  background: #0e1b2c; /* height and overflow come from .page-hero (index.css) */
 }
 
 /* The photo lives in a pseudo-element on the right, faded to transparent on its left side by a mask,

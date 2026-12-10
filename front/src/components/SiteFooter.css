@@ -33,7 +33,7 @@
 
 .footer-title {
   margin-bottom: 0.8rem;
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--white);
@@ -41,8 +41,15 @@
 
 .site-footer ul {
   display: grid;
-  gap: 0.5rem;
+  gap: 0.15rem;
   list-style: none;
+}
+
+/* Link rows are at least 32px tall (they were 18px): easier to hit, still compact. */
+.site-footer li > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
 }
 
 .site-footer a {
@@ -64,6 +71,18 @@
   padding-block: 1.25rem;
   border-top: 1px solid rgb(255 255 255 / 0.12);
   font-size: 0.875rem;
+}
+
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.footer-legal a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }
 
 .footer-admin {

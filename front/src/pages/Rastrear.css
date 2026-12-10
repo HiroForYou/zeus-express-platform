@@ -104,7 +104,7 @@
   justify-items: center;
   gap: 0.4rem;
   text-align: center;
-  color: var(--gray-400);
+  color: var(--gray-600); /* the steps still to come: readable, 7.6:1 (gray-400 was 2.5:1) */
 }
 
 /* Line to the previous step */
@@ -139,12 +139,12 @@
 }
 
 .progress-step.is-done .progress-dot {
-  background: var(--primary);
+  background: var(--primary-strong);
   color: var(--white);
 }
 
 .progress-step.is-current .progress-dot {
-  background: var(--primary);
+  background: var(--primary-strong);
   color: var(--white);
   box-shadow: 0 0 0 6px rgb(232 90 28 / 0.2);
   animation: pulse 2s ease-in-out infinite;
@@ -175,7 +175,7 @@
 }
 
 .rastrear-facts dt {
-  font-size: 0.75rem;
+  font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -256,6 +256,6 @@
   }
 
   .progress-label {
-    font-size: 0.7rem;
+    font-size: 0.82rem;
   }
 }

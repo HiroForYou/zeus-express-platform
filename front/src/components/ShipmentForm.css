@@ -101,7 +101,7 @@
 }
 
 .size-hint {
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   color: var(--gray-600);
 }
 
@@ -212,5 +212,5 @@
 
 .copy-code-button:hover {
   border-color: var(--primary);
-  color: var(--primary);
+  color: var(--primary-strong);
 }

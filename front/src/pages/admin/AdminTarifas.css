@@ -20,7 +20,7 @@
 }
 
 .rates-table thead th {
-  font-size: 0.74rem;
+  font-size: 0.82rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--gray-600);
@@ -69,9 +69,9 @@
 }
 
 .rate-active input {
-  width: 18px;
-  height: 18px;
-  accent-color: var(--primary);
+  width: 24px; /* WCAG 2.2 minimum target; it was 18 */
+  height: 24px;
+  accent-color: var(--primary-strong);
   cursor: pointer;
 }
 

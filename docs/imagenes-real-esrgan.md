@@ -98,7 +98,13 @@ El proceso:
    - Una sombra de contacto sale desde las ruedas del camión.
    - Una niebla con vetas horizontales sube desde la base de las montañas y se hace opaca al final.
      Sobre el camión es mucho más ligera.
-   Sale a 2560×1282 px, JPEG progresivo con calidad 82, en `front/public/images/hero-ruta-ext.jpg`.
+   Sale a 2560×1282 px, JPEG progresivo con calidad 82, en `scripts/images/.cache/hero-ruta-ext.jpg`.
+
+   **El hero que usa hoy el sitio es otra imagen**, entregada por el dueño del proyecto (2560×1280,
+   camión en una carretera de montaña). El script ya no escribe en `front/public/images/` para no
+   sobrescribirla. Si quieres volver a la versión generada, copia ese archivo sobre
+   `front/public/images/hero-ruta-ext.jpg`. El CSS (`Landing.css`) está pensado para la imagen
+   del dueño: usa la base del camión (`--hero-truck-base`, 67,5% de la altura) como ancla.
    Los parámetros están como constantes encima de `extend_with_haze`, y sus tamaños son fracciones
    del ancho de la imagen.
 

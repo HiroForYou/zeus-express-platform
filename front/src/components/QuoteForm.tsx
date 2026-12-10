@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { clearFormDraft, useFormDraft } from '../hooks/useFormDraft';
 import { useUserInvalidAria } from '../hooks/useUserInvalidAria';
 import { whatsappUrl } from '../lib/whatsapp';
 import PhotoPicker from './PhotoPicker';
@@ -80,6 +81,23 @@ export default function QuoteForm({ config, titleId, className = '' }: Props) {
   const [sentUrl, setSentUrl] = useState<string | null>(null);
   useUserInvalidAria(formRef);
 
+  // Draft: one per service, so the agricultural and the general quote do not mix. It keeps only the
+  // fields this form has, and only text.
+  const draftKey = `zeus:draft:quote:${config.id}`;
+  useFormDraft(
+    draftKey,
+    values,
+    (draft) => {
+      if (typeof draft !== 'object' || draft === null) return;
+      const names = new Set(config.fields.flatMap((f) => [f.name, `${f.name}-otro`]));
+      const clean = Object.fromEntries(
+        Object.entries(draft as Record<string, unknown>).filter(([k, v]) => names.has(k) && typeof v === 'string'),
+      ) as Record<string, string>;
+      setValues(clean);
+    },
+    !sentUrl,
+  );
+
   useEffect(() => {
     if (sentUrl) sentRef.current?.focus();
   }, [sentUrl]);
@@ -93,6 +111,7 @@ export default function QuoteForm({ config, titleId, className = '' }: Props) {
     const url = whatsappUrl(buildMessage(config, values, photoCount));
     window.open(url, '_blank', 'noopener');
     setSentUrl(url);
+    clearFormDraft(draftKey);
   };
 
   const renderControl = (f: QuoteField) => {

@@ -53,6 +53,45 @@
   box-shadow: 0 0 0 3px rgb(232 90 28 / 0.25);
 }
 
+/* Password with a show/hide button inside the field. */
+.password-field {
+  position: relative;
+  display: grid;
+}
+
+.password-field input {
+  padding-inline-end: 3.25rem;
+}
+
+/* Edge draws its own reveal button; ours replaces it, so there are not two eyes. */
+.password-field input::-ms-reveal,
+.password-field input::-ms-clear {
+  display: none;
+}
+
+.password-toggle {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  border: 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  background: transparent;
+  color: var(--gray-600);
+  cursor: pointer;
+}
+
+.password-toggle:hover {
+  color: var(--gray-800);
+}
+
+.password-toggle:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: -3px;
+}
+
 .admin-login-error {
   color: var(--error);
   font-weight: 600;

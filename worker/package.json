@@ -20,6 +20,8 @@
     "db:reset:local": "node scripts/reset-local-db.mjs && pnpm db:setup:local",
     "admin:local": "node scripts/create-admin.mjs --local",
     "admin:remote": "node scripts/create-admin.mjs --remote",
+    "admin:reset:local": "node scripts/create-admin.mjs --local --reset",
+    "admin:reset:remote": "node scripts/create-admin.mjs --remote --reset",
     "smoke": "node scripts/smoke.mjs"
   },
   "dependencies": {

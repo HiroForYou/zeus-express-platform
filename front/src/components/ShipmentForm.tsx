@@ -11,6 +11,7 @@ import {
 } from '../api/client';
 import CopyButton from './CopyButton';
 import { useAddressSuggestions } from '../hooks/useAddressSuggestions';
+import { clearFormDraft, useFormDraft } from '../hooks/useFormDraft';
 import { useUserInvalidAria } from '../hooks/useUserInvalidAria';
 import { SIZE_OPTIONS } from '../lib/status';
 import './ShipmentForm.css';
@@ -79,6 +80,23 @@ const EMPTY_FORM: CreateShipmentBody = {
   package: { size: 'M', weight: 1, description: '', kind: 'paquete' },
 };
 
+const DRAFT_KEY = 'zeus:draft:shipment';
+
+/** A saved draft is trusted only if it has the shape of the form (it comes from storage, so check it). */
+function isShipmentDraft(value: unknown): value is CreateShipmentBody {
+  const v = value as Partial<CreateShipmentBody> | null;
+  return (
+    typeof v === 'object' &&
+    v !== null &&
+    typeof v.sender === 'object' && v.sender !== null &&
+    typeof v.recipient === 'object' && v.recipient !== null &&
+    typeof v.package === 'object' && v.package !== null &&
+    typeof v.sender.name === 'string' &&
+    typeof v.recipient.city === 'string' &&
+    typeof v.package.size === 'string'
+  );
+}
+
 type Destination = PricingResponse['data'][number];
 
 /** Destinations grouped by department, in the order the API returns them (alphabetical). */
@@ -120,6 +138,17 @@ export default function ShipmentForm({ titleId, confirmHeading: ConfirmHeading =
     ...EMPTY_FORM,
     recipient: { ...EMPTY_FORM.recipient, city: initialCity },
   }));
+
+  // Draft: restore what was typed before a reload; a ?destino= from a link wins over the saved city.
+  useFormDraft(
+    DRAFT_KEY,
+    form,
+    (draft) => {
+      if (!isShipmentDraft(draft)) return;
+      setForm({ ...draft, recipient: { ...draft.recipient, city: initialCity || draft.recipient.city } });
+    },
+    !result,
+  );
 
   // Follow a new ?destino= (a destination card clicked while the form is already on screen).
   useEffect(() => {
@@ -206,6 +235,7 @@ export default function ShipmentForm({ titleId, confirmHeading: ConfirmHeading =
         body: JSON.stringify(form),
       });
       setResult(res.data);
+      clearFormDraft(DRAFT_KEY);
     } catch (err) {
       const fieldError = describeApiError(err);
       if (fieldError) {
